@@ -312,7 +312,7 @@ tasks.register("downloadJailbreakKo") {
             val srcUrl =
                 "https://github.com/lyravoid/KernelPatch-Aster/releases/download/$kernelPatchVersion/${kmi}_kernelpatch.ko"
             val destFile = File(assetsDir, "${kmi}_kernelpatch.ko")
-            if (!destFile.exists()) {
+            if (!destFile.exists() || isFileUpdated(srcUrl, destFile)) {
                 println(" - Downloading $srcUrl to ${destFile.absolutePath}")
                 downloadFileRetry(srcUrl, destFile)
             } else {
