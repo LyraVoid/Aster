@@ -8,7 +8,7 @@ use std::ffi::CStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::{insmod, sepolicy};
+use crate::{insmod, sepolicy, utils};
 
 /// Parse a Kernel Module Interface (KMI) name like `android14-5.15` from a
 /// kernel release string, e.g. `5.15.123-android14-4-g12345678-abcd1234`.
@@ -44,6 +44,10 @@ pub fn run(
     kmi: Option<String>,
     package_name: Option<String>,
 ) -> Result<()> {
+    // Detach from the (adb/app) shell first: the work below outlives it, and
+    // adbd is restarted at the end of a magica jailbreak.
+    utils::daemonize()?;
+
     let module = match module {
         Some(path) => path,
         None => {
@@ -81,6 +85,14 @@ pub fn run(
 
     println!("late-load complete: {}", module.display());
 
+    // The jailbreak needs permissive SELinux to run, but once the module, policy
+    // and manager are all in place, restore enforcing.
+    if let Err(e) = std::fs::write("/sys/fs/selinux/enforce", "1") {
+        warn!("failed to set SELinux enforcing: {e}");
+    } else {
+        info!("SELinux set to enforcing");
+    }
+
     // Restart the manager so it gets a fresh supercall fd from the newly loaded
     // module and reflects the jailbroken (rooted) state.
     if let Some(pkg) = package_name {
@@ -93,14 +105,6 @@ pub fn run(
                 &format!("{pkg}/me.bmax.apatch.ui.MainActivity"),
             ])
             .status();
-    }
-
-    // The jailbreak needs permissive SELinux to run, but once the module, policy
-    // and manager are all in place, restore enforcing.
-    if let Err(e) = std::fs::write("/sys/fs/selinux/enforce", "1") {
-        warn!("failed to set SELinux enforcing: {e}");
-    } else {
-        info!("SELinux set to enforcing");
     }
 
     Ok(())
