@@ -260,8 +260,6 @@
     <string name="home_new_apatch_found">发现新版本：%s，点一下升级。</string>
     <string name="settings_check_update_summary">应用启动的时候自动看看有没有新版本</string>
     <string name="settings_clear_super_key_dialog">确定要继续吗？这操作比扔末影珍珠还刺激，而且没法撤销！</string>
-    <string name="settings_sucompat">兼容旧版 su</string>
-    <string name="settings_sucompat_summary">启用旧版 su 兼容（su 不生效的时候用）</string>
     <string name="settings_selinux_hide">隐藏 SELinux 修改（测试）</string>
     <string name="settings_selinux_hide_summary">把 SELinux 的改动藏起来，别让玩家进程探测到（这功能可能不稳）。和平难度可以把它关掉。</string>
     <string name="settings_selinux_hide_warning_title">小心！</string>

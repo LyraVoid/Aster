@@ -262,8 +262,6 @@
     <string name="home_new_apatch_found">发现新版本啦喵：%s，点一下就能升级喵。</string>
     <string name="settings_check_update_summary">应用启动的时候自动去看看有没有更新喵</string>
     <string name="settings_clear_super_key_dialog">真的要继续喵？</string>
-    <string name="settings_sucompat">旧版 su 兼容喵</string>
-    <string name="settings_sucompat_summary">打开旧版 su 兼容喵（su 不生效的时候正好用得上）</string>
     <string name="settings_selinux_hide">把 Selinux 的改动藏起来喵（测试）</string>
     <string name="settings_selinux_hide_summary">把 selinux 的改动藏好，别被用户进程探到喵（这个功能可能不太稳）。进安全模式可以让它失效喵。</string>
     <string name="settings_selinux_hide_warning_title">警告喵</string>

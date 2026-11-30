@@ -78,9 +78,6 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     var globalNamespaceEnabled by remember { mutableStateOf(false) }
     var namespaceLoaded by remember { mutableStateOf(false) }
     var kernelRuntime by remember { mutableStateOf<KernelRuntimeInfo?>(null) }
-    var sucompatEnabled by rememberSaveable {
-        mutableStateOf(prefs.getBoolean("sucompat_enabled", false))
-    }
     var selinuxHideEnabled by rememberSaveable {
         mutableStateOf(prefs.getBoolean("selinux_hide_enabled", false))
     }
@@ -238,42 +235,6 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                                 SettingsIcon(MiuixIcons.All)
                             },
                             enabled = namespaceLoaded,
-                        )
-                    }
-
-                    if (availability.sucompat) {
-                        IndicatorSwitchPreference(
-                            checked = sucompatEnabled,
-                            onCheckedChange = { enabled ->
-                                scope.launch {
-                                    val result = withContext(Dispatchers.IO) {
-                                        if (enabled) {
-                                            rootShellForResult(
-                                                "touch ${APApplication.SUCOMPAT_FILE}",
-                                            )
-                                            Natives.controlFeature("sucompat_extra", true)
-                                        } else {
-                                            rootShellForResult(
-                                                "rm -f ${APApplication.SUCOMPAT_FILE}",
-                                            )
-                                            Natives.controlFeature("sucompat_extra", false)
-                                        }
-                                    }
-                                    Log.d(
-                                        "SucompatToggle",
-                                        "sucompat_extra ${if (enabled) "enable" else "disable"} result: $result",
-                                    )
-                                    if (result == 0L) {
-                                        prefs.edit { putBoolean("sucompat_enabled", enabled) }
-                                        sucompatEnabled = enabled
-                                    }
-                                }
-                            },
-                            title = stringResource(R.string.settings_sucompat),
-                            summary = stringResource(R.string.settings_sucompat_summary),
-                            startAction = {
-                                SettingsIcon(MiuixIcons.Layers)
-                            },
                         )
                     }
 

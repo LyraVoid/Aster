@@ -260,8 +260,6 @@
     <string name="home_new_apatch_found">新的神谕已现：%s，单击以更新。</string>
     <string name="settings_check_update_summary">管理器降临之时，自动探问新神谕</string>
     <string name="settings_clear_super_key_dialog">确定要继续施为吗？</string>
-    <string name="settings_sucompat">旧版 su 兼容圣术</string>
-    <string name="settings_sucompat_summary">启用旧版 su 兼容圣术（适用于 su 不显灵之时）</string>
     <string name="settings_selinux_hide">隐匿 SELinux 改动（试炼）</string>
     <string name="settings_selinux_hide_summary">隐匿 SELinux 的改动，免被凡间进程窥探（此术或有不稳）。圣域守护模式可令其失效。</string>
     <string name="settings_selinux_hide_warning_title">神谕警告</string>

@@ -260,8 +260,6 @@
     <string name="home_new_apatch_found">新菜谱上架：%s，点一下换新。</string>
     <string name="settings_check_update_summary">开门时自动翻一遍新菜谱</string>
     <string name="settings_clear_super_key_dialog">真要接着干？</string>
-    <string name="settings_sucompat">老式 su 兼容做法</string>
-    <string name="settings_sucompat_summary">走老式 su 兼容做法（su 使不上劲的时候用）</string>
     <string name="settings_selinux_hide">藏起 SELinux 改动（试做）</string>
     <string name="settings_selinux_hide_summary">把 SELinux 的改动藏好，别让食客进程探到（这手可能不稳）。安全烹饪模式会把它停掉。</string>
     <string name="settings_selinux_hide_warning_title">大厨提醒</string>

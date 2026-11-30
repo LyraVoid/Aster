@@ -260,8 +260,6 @@
     <string name="home_new_apatch_found">新仙篇现世：%s，点触渡劫升仙。</string>
     <string name="settings_check_update_summary">仙府辖器启时自动推演新篇</string>
     <string name="settings_clear_super_key_dialog">确欲继续乎？</string>
-    <string name="settings_sucompat">旧版 su 令符兼容</string>
-    <string name="settings_sucompat_summary">启旧版 su 兼容之法（专济 su 不灵之厄）</string>
     <string name="settings_selinux_hide">隐匿 SELinux 变更（试法）</string>
     <string name="settings_selinux_hide_summary">隐匿 SELinux 之变更，防凡尘进程窥破（此法或有不稳）。避劫之境可封印此法。</string>
     <string name="settings_selinux_hide_warning_title">天机示警</string>
