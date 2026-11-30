@@ -146,7 +146,6 @@ jobs:
 
       - name: Release apk
         if: ${{ env.KEYSTORE_BASE64 != '' && github.ref_type == 'tag' }}
-        continue-on-error: true
         uses: ncipollo/release-action@v1
         with:
           token: ${{ github.token }}
@@ -157,3 +156,4 @@ jobs:
           generateReleaseNotes: true
           makeLatest: true
           replacesArtifacts: true
+          allowUpdates: true
