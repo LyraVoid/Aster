@@ -602,4 +602,12 @@
     <string name="runtime_safety_auto_interrupted">上一次开机未正常结束，因此自动选项已被关闭。请检查日志，确认结果无误后再重新启用。</string>
     <string name="runtime_safety_active_auto">已在开机时自动应用。使用「恢复并关闭」可以撤销；之后自动启用会保持关闭。</string>
     <string name="runtime_safety_auto_hint">开启自动选项会保存当前显示的路径，并从下次开机起生效。它不会立即卸载任何东西。</string>
+    <string name="mode_select_page_ota_url">从在线 OTA 链接提取并修补</string>
+    <string name="patch_ota_dialog_title">在线 OTA 提取并修补</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_invalid">请输入有效的 http:// 或 https:// 链接</string>
+    <string name="patch_ota_extracting">正在从在线 OTA 提取 Boot 镜像…</string>
+    <string name="patch_ota_patching">正在修补…</string>
+    <string name="patch_ota_extract_action">开始修补</string>
+    <string name="patch_ota_done">修补完成</string>
 </resources>

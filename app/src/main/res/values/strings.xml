@@ -650,4 +650,12 @@
     <string name="runtime_safety_auto_interrupted">The previous boot did not finish cleanly, so the automatic option was turned off. Check the log, then enable it again when the result looks correct.</string>
     <string name="runtime_safety_active_auto">Applied automatically at boot. Use Restore and turn off to undo it; automatic activation stays off afterwards.</string>
     <string name="runtime_safety_auto_hint">Turning on an automatic option saves the paths currently shown and takes effect from the next boot. It never unmounts anything now.</string>
+    <string name="mode_select_page_ota_url">Extract &amp; Patch from OTA URL</string>
+    <string name="patch_ota_dialog_title">Extract &amp; Patch from OTA URL</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_invalid">Please enter a valid http:// or https:// URL</string>
+    <string name="patch_ota_extracting">Extracting boot image from OTA URL…</string>
+    <string name="patch_ota_patching">Patching…</string>
+    <string name="patch_ota_extract_action">Start patching</string>
+    <string name="patch_ota_done">Patch completed</string>
 </resources>

@@ -596,4 +596,12 @@
     <string name="settings_selinux_current_mode">現在: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux はアクセスルールを完全に施行します。</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux は違反をログに記録しますが、拒否しません。</string>
+    <string name="mode_select_page_ota_url">オンライン OTA URL から抽出してパッチ</string>
+    <string name="patch_ota_dialog_title">オンライン OTA 抽出とパッチ</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_invalid">有効な http:// または https:// URL を入力してください</string>
+    <string name="patch_ota_extracting">OTA URL から Boot イメージを抽出しています…</string>
+    <string name="patch_ota_patching">パッチ適用中…</string>
+    <string name="patch_ota_extract_action">パッチを開始</string>
+    <string name="patch_ota_done">パッチ完了</string>
 </resources>

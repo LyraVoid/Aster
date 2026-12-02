@@ -599,4 +599,12 @@
     <string name="settings_selinux_current_mode">目前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux 會強制執行所有存取規則</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux 僅記錄違規行為，不會阻擋存取</string>
+    <string name="mode_select_page_ota_url">從線上 OTA 連結擷取並修補</string>
+    <string name="patch_ota_dialog_title">線上 OTA 擷取並修補</string>
+    <string name="patch_ota_url_label">OTA 連結</string>
+    <string name="patch_ota_url_invalid">請輸入有效的 http:// 或 https:// 連結</string>
+    <string name="patch_ota_extracting">正在從線上 OTA 擷取 Boot 映像…</string>
+    <string name="patch_ota_patching">正在修補…</string>
+    <string name="patch_ota_extract_action">開始修補</string>
+    <string name="patch_ota_done">修補完成</string>
 </resources>

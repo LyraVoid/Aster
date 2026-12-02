@@ -598,4 +598,12 @@
     <string name="settings_selinux_mode_permissive_summary">SELinux只会记违规，不会拦着你的喵</string>
     <string name="msg_selinux_permissive_warning">切到宽松模式会把SELinux的强制检查关掉喵，违规只会被记录、不会被拦下来，安全性会下降喵。还要继续吗喵？</string>
     <string name="msg_selinux_enforcing_confirm">要切到强制模式吗喵？SELinux会严格按规则执行，没授权的访问全都会拦下来哦喵。</string>
+    <string name="mode_select_page_ota_url">从在线 OTA 链接里捞 Boot 镜像来修补喵</string>
+    <string name="patch_ota_dialog_title">在线 OTA 捞镜像修补喵</string>
+    <string name="patch_ota_url_label">OTA 链接喵</string>
+    <string name="patch_ota_url_invalid">要填 http:// 或 https:// 开头的有效链接喵</string>
+    <string name="patch_ota_extracting">正在从 OTA 链接里捞 Boot 镜像喵…</string>
+    <string name="patch_ota_patching">正在修补喵…</string>
+    <string name="patch_ota_extract_action">开始修补喵！</string>
+    <string name="patch_ota_done">修补完成喵</string>
 </resources>

@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">Obecny: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux całkowicie egzekwuje zasady dostępu</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux tylko rejestruje naruszenia, nie blokuje</string>
+    <string name="mode_select_page_ota_url">Wyodrębnij i załataj z URL OTA</string>
+    <string name="patch_ota_dialog_title">Wyodrębnianie i łatanie z OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_invalid">Podaj prawidłowy adres http:// lub https://</string>
+    <string name="patch_ota_extracting">Wyodrębnianie obrazu boot z OTA…</string>
+    <string name="patch_ota_patching">Łatanie…</string>
+    <string name="patch_ota_extract_action">Rozpocznij łatanie</string>
+    <string name="patch_ota_done">Łatanie zakończone</string>
 </resources>

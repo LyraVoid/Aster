@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">Saat ini: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux sepenuhnya menerapkan aturan akses</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux hanya mencatat pelanggaran, tidak menolak</string>
+    <string name="mode_select_page_ota_url">Ekstrak &amp; tambal dari URL OTA</string>
+    <string name="patch_ota_dialog_title">Ekstrak &amp; tambal dari OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_invalid">Masukkan URL http:// atau https:// yang valid</string>
+    <string name="patch_ota_extracting">Mengekstrak image boot dari URL OTA…</string>
+    <string name="patch_ota_patching">Menambal…</string>
+    <string name="patch_ota_extract_action">Mulai menambal</string>
+    <string name="patch_ota_done">Penambalan selesai</string>
 </resources>

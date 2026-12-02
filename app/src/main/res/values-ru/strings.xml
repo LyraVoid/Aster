@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">Текущий: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux полностью применяет правила доступа</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux только регистрирует нарушения, не блокирует</string>
+    <string name="mode_select_page_ota_url">Извлечь и пропатчить по OTA-ссылке</string>
+    <string name="patch_ota_dialog_title">Извлечение и патч из OTA</string>
+    <string name="patch_ota_url_label">Ссылка OTA</string>
+    <string name="patch_ota_url_invalid">Введите корректный URL http:// или https://</string>
+    <string name="patch_ota_extracting">Извлечение образа boot из OTA…</string>
+    <string name="patch_ota_patching">Патчинг…</string>
+    <string name="patch_ota_extract_action">Начать патчинг</string>
+    <string name="patch_ota_done">Патч завершён</string>
 </resources>

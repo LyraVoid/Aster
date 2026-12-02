@@ -596,4 +596,12 @@
     <string name="settings_selinux_current_mode">Hiện tại: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux thực thi đầy đủ các quy tắc truy cập</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux chỉ ghi lại vi phạm, không từ chối</string>
+    <string name="mode_select_page_ota_url">Trích xuất và vá từ URL OTA</string>
+    <string name="patch_ota_dialog_title">Trích xuất và vá từ OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_invalid">Nhập URL http:// hoặc https:// hợp lệ</string>
+    <string name="patch_ota_extracting">Đang trích xuất ảnh boot từ URL OTA…</string>
+    <string name="patch_ota_patching">Đang vá…</string>
+    <string name="patch_ota_extract_action">Bắt đầu vá</string>
+    <string name="patch_ota_done">Vá hoàn tất</string>
 </resources>

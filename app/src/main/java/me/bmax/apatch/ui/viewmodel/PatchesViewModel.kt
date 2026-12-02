@@ -28,6 +28,7 @@ import me.bmax.apatch.APApplication
 import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
+import me.bmax.apatch.util.OtaDump
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.copyAndClose
 import me.bmax.apatch.util.copyAndCloseOut
@@ -44,6 +45,16 @@ import java.io.InputStreamReader
 import java.io.StringReader
 
 private const val TAG = "PatchViewModel"
+
+data class OtaPatchState(
+    val visible: Boolean = false,
+    val isExtracting: Boolean = false,
+    val isPatching: Boolean = false,
+    val isDone: Boolean = false,
+    val progress: Float? = null,
+    val statusText: String = "",
+    val error: String = "",
+)
 
 class PatchesViewModel : ViewModel() {
 
@@ -71,6 +82,9 @@ class PatchesViewModel : ViewModel() {
     var error by mutableStateOf("")
     var patchLog by mutableStateOf("")
 
+    var otaPatch by mutableStateOf(OtaPatchState())
+    var otaLog by mutableStateOf("")
+
     private val patchDir: ExtendedFile = FileSystemManager.getLocal().getFile(apApp.filesDir.parent, "patch")
     private var srcBoot: ExtendedFile = patchDir.getChildFile("boot.img")
     private var shell: Shell = createRootShell()
@@ -79,6 +93,12 @@ class PatchesViewModel : ViewModel() {
     // Serializes work that mutates patchDir: prepare() wipes it, so a concurrent
     // copyAndParseBootimg/embedKPM must wait instead of racing or being dropped.
     private val workMutex = Mutex()
+
+    @Volatile
+    private var otaProcess: Process? = null
+
+    @Volatile
+    private var otaCancelled = false
 
     private var entryMode: PatchMode = PatchMode.PATCH_ONLY
 
@@ -290,6 +310,86 @@ class PatchesViewModel : ViewModel() {
         }
     }
 
+    fun patchFromOta(url: String) {
+        otaCancelled = false
+        otaLog = ""
+        error = ""
+        otaPatch = OtaPatchState(visible = true, isExtracting = true)
+        viewModelScope.launch(Dispatchers.IO) {
+            workMutex.withLock {
+                if (!ensurePrepared()) {
+                    failOta(error.ifBlank { "prepare failed" })
+                    return@withLock
+                }
+                val failure = OtaDump.extract(
+                    kptoolsPath = "$patchDir/kptools",
+                    workDir = File(patchDir.path),
+                    url = url,
+                    onLog = { line -> otaLog += line + "\n" },
+                    onProgress = { progress, text ->
+                        otaPatch = otaPatch.copy(
+                            progress = progress ?: otaPatch.progress,
+                            statusText = text,
+                        )
+                    },
+                    onProcess = { otaProcess = it },
+                    isCancelled = { otaCancelled },
+                )
+                otaProcess = null
+                if (otaCancelled) {
+                    otaPatch = OtaPatchState()
+                    return@withLock
+                }
+                if (failure != null) {
+                    failOta(failure)
+                    return@withLock
+                }
+                srcBoot = patchDir.getChildFile("boot.img")
+                parseBootimg(srcBoot.path)
+                if (error.isNotEmpty()) {
+                    failOta(error)
+                    return@withLock
+                }
+                otaPatch = otaPatch.copy(
+                    isExtracting = false,
+                    isPatching = true,
+                    progress = null,
+                    statusText = "",
+                )
+                runPatch(PatchMode.PATCH_ONLY, useKey = false)
+                otaPatch = otaPatch.copy(isPatching = false, isDone = true, error = error)
+            }
+        }
+    }
+
+    private fun failOta(message: String) {
+        error = message
+        otaPatch = otaPatch.copy(
+            isExtracting = false,
+            isPatching = false,
+            isDone = true,
+            error = message,
+        )
+    }
+
+    fun cancelOtaPatch() {
+        if (!otaPatch.isExtracting) return
+        otaCancelled = true
+        otaProcess?.destroy()
+        otaPatch = OtaPatchState()
+    }
+
+    fun dismissOtaPatch() {
+        if (otaPatch.isExtracting || otaPatch.isPatching) return
+        otaPatch = OtaPatchState()
+    }
+
+    override fun onCleared() {
+        otaCancelled = true
+        otaProcess?.destroy()
+        super.onCleared()
+    }
+
     fun embedKPM(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             workMutex.withLock {
@@ -397,201 +497,203 @@ class PatchesViewModel : ViewModel() {
     }
     fun doPatch(mode: PatchMode, useKey: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            workMutex.withLock {
-                if (!ensurePrepared()) return@withLock
-                patching = true
-                try {
-                    Log.d(TAG, "starting patching...")
+            workMutex.withLock { runPatch(mode, useKey) }
+        }
+    }
 
-                    val apVer = Version.getManagerVersion().second
-                    val rand = (1..4).map { ('a'..'z').random() }.joinToString("")
-                    val outFilename = "apatch_patched_${apVer}_${BuildConfig.buildKPV}_${rand}.img"
+    private suspend fun runPatch(mode: PatchMode, useKey: Boolean) {
+        if (!ensurePrepared()) return
+        patching = true
+        try {
+            Log.d(TAG, "starting patching...")
 
-                    val logs = object : CallbackList<String>() {
-                        override fun onAddElement(e: String?) {
-                            patchLog += e
-                            Log.d(TAG, "" + e)
+            val apVer = Version.getManagerVersion().second
+            val rand = (1..4).map { ('a'..'z').random() }.joinToString("")
+            val outFilename = "apatch_patched_${apVer}_${BuildConfig.buildKPV}_${rand}.img"
+
+            val logs = object : CallbackList<String>() {
+                override fun onAddElement(e: String?) {
+                    patchLog += e
+                    Log.d(TAG, "" + e)
+                    patchLog += "\n"
+                }
+            }
+            logs.add("****************************")
+
+            var patchCommand = mutableListOf("./busybox sh boot_patch.sh \"$0\" \"$@\"")
+
+            // adapt for 0.10.7 and lower KP
+            var isKpOld = false
+
+            val superkey = if (useKey && this@PatchesViewModel.superkey.isNotEmpty()) this@PatchesViewModel.superkey else "su"
+
+            if (mode == PatchMode.PATCH_AND_INSTALL || mode == PatchMode.INSTALL_TO_NEXT_SLOT) {
+
+                val KPCheck = shell.newJob().add("truncate ${APApplication.superKey} -Z u:r:magisk:s0 -c whoami").exec()
+
+                if (KPCheck.isSuccess && !isSuExecutable()) {
+                    patchCommand.addAll(0, listOf("truncate", APApplication.superKey, "-Z", APApplication.MAGISK_SCONTEXT, "-c"))
+                    patchCommand.addAll(listOf(superkey, srcBoot.path, "true"))
+                } else {
+                    patchCommand = mutableListOf("./busybox", "sh", "boot_patch.sh")
+                    patchCommand.addAll(listOf(superkey, srcBoot.path, "true"))
+                    isKpOld = true
+                }
+
+            } else {
+                patchCommand.addAll(0, listOf("sh", "-c"))
+                patchCommand.addAll(listOf(superkey, srcBoot.path))
+            }
+
+            for (i in 0..<newExtrasFileName.size) {
+                patchCommand.addAll(listOf("-M", newExtrasFileName[i]))
+                val extra = newExtras[i]
+                if (extra.args.isNotEmpty()) {
+                    patchCommand.addAll(listOf("-A", extra.args))
+                }
+                if (extra.event.isNotEmpty()) {
+                    patchCommand.addAll(listOf("-V", extra.event))
+                }
+                patchCommand.addAll(listOf("-T", extra.type.desc))
+            }
+            for (i in 0..<existedExtras.size) {
+                val extra = existedExtras[i]
+                patchCommand.addAll(listOf("-E", extra.name))
+                if (extra.args.isNotEmpty()) {
+                    patchCommand.addAll(listOf("-A", extra.args))
+                }
+                if (extra.event.isNotEmpty()) {
+                    patchCommand.addAll(listOf("-V", extra.event))
+                }
+                patchCommand.addAll(listOf("-T", extra.type.desc))
+            }
+
+            val builder = ProcessBuilder(patchCommand)
+
+            Log.i(TAG, "patchCommand: $patchCommand")
+
+            var succ = false
+
+            if (isKpOld) {
+                val resultString = "\"" + patchCommand.joinToString(separator = "\" \"") + "\""
+                val result = shell.newJob().add(
+                    "export ASH_STANDALONE=1",
+                    "cd $patchDir",
+                    resultString,
+                ).to(logs, logs).exec()
+                succ = result.isSuccess
+            } else {
+                builder.environment().put("ASH_STANDALONE", "1")
+                builder.directory(patchDir)
+                builder.redirectErrorStream(true)
+
+                val process = builder.start()
+
+                Thread {
+                    BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                        var line: String?
+                        while (reader.readLine().also { line = it } != null) {
+                            patchLog += line
+                            Log.i(TAG, "" + line)
                             patchLog += "\n"
                         }
                     }
-                    logs.add("****************************")
+                }.start()
+                succ = process.waitFor() == 0
+            }
 
-                    var patchCommand = mutableListOf("./busybox sh boot_patch.sh \"$0\" \"$@\"")
+            if (!succ) {
+                val msg = " Patch failed."
+                error = msg
+//                error += result.err.joinToString("\n")
+                logs.add(error)
+                logs.add("****************************")
+                patching = false
+                return
+            }
 
-                    // adapt for 0.10.7 and lower KP
-                    var isKpOld = false
+            // Move the stock boot backup to where the unpatch flow expects it;
+            // boot_patch.sh leaves ori.img in the app-private work dir, and the
+            // OTA post_ota.sh cleanup deletes that dir on reboot. Only created
+            // when the boot image was not already patched.
+            shell.newJob().add(
+                "[ -f $patchDir/ori.img ] && mkdir -p /data/adb/ap && cp $patchDir/ori.img /data/adb/ap/ && rm -f $patchDir/ori.img || true"
+            ).to(logs, logs).exec()
 
-                    val superkey = if (useKey && this@PatchesViewModel.superkey.isNotEmpty()) this@PatchesViewModel.superkey else "su"
-
-                    if (mode == PatchMode.PATCH_AND_INSTALL || mode == PatchMode.INSTALL_TO_NEXT_SLOT) {
-
-                        val KPCheck = shell.newJob().add("truncate ${APApplication.superKey} -Z u:r:magisk:s0 -c whoami").exec()
-
-                        if (KPCheck.isSuccess && !isSuExecutable()) {
-                            patchCommand.addAll(0, listOf("truncate", APApplication.superKey, "-Z", APApplication.MAGISK_SCONTEXT, "-c"))
-                            patchCommand.addAll(listOf(superkey, srcBoot.path, "true"))
-                        } else {
-                            patchCommand = mutableListOf("./busybox", "sh", "boot_patch.sh")
-                            patchCommand.addAll(listOf(superkey, srcBoot.path, "true"))
-                            isKpOld = true
-                        }
-
+            if (mode == PatchMode.PATCH_AND_INSTALL) {
+                logs.add("- Reboot to finish the installation...")
+                needReboot = true
+                APApplication.markNeedReboot()
+            } else if (mode == PatchMode.INSTALL_TO_NEXT_SLOT) {
+                logs.add("- Connecting boot hal...")
+                val bootctlStatus = shell.newJob().add(
+                    "cd $patchDir", "chmod 0777 $patchDir/bootctl", "./bootctl hal-info"
+                ).to(logs, logs).exec()
+                if (!bootctlStatus.isSuccess) {
+                    logs.add("[X] Failed to connect to boot hal, you may need switch slot manually")
+                } else {
+                    val currSlot = shellForResult(
+                        shell, "cd $patchDir", "./bootctl get-current-slot"
+                    ).out.toString()
+                    val targetSlot = if (currSlot.contains("0")) {
+                        1
                     } else {
-                        patchCommand.addAll(0, listOf("sh", "-c"))
-                        patchCommand.addAll(listOf(superkey, srcBoot.path))
+                        0
                     }
-
-                    for (i in 0..<newExtrasFileName.size) {
-                        patchCommand.addAll(listOf("-M", newExtrasFileName[i]))
-                        val extra = newExtras[i]
-                        if (extra.args.isNotEmpty()) {
-                            patchCommand.addAll(listOf("-A", extra.args))
-                        }
-                        if (extra.event.isNotEmpty()) {
-                            patchCommand.addAll(listOf("-V", extra.event))
-                        }
-                        patchCommand.addAll(listOf("-T", extra.type.desc))
-                    }
-                    for (i in 0..<existedExtras.size) {
-                        val extra = existedExtras[i]
-                        patchCommand.addAll(listOf("-E", extra.name))
-                        if (extra.args.isNotEmpty()) {
-                            patchCommand.addAll(listOf("-A", extra.args))
-                        }
-                        if (extra.event.isNotEmpty()) {
-                            patchCommand.addAll(listOf("-V", extra.event))
-                        }
-                        patchCommand.addAll(listOf("-T", extra.type.desc))
-                    }
-
-                    val builder = ProcessBuilder(patchCommand)
-
-                    Log.i(TAG, "patchCommand: $patchCommand")
-
-                    var succ = false
-
-                    if (isKpOld) {
-                        val resultString = "\"" + patchCommand.joinToString(separator = "\" \"") + "\""
-                        val result = shell.newJob().add(
-                            "export ASH_STANDALONE=1",
-                            "cd $patchDir",
-                            resultString,
+                    logs.add("- Switching to next slot: $targetSlot...")
+                    val setNextActiveSlot = shell.newJob().add(
+                        "cd $patchDir", "./bootctl set-active-boot-slot $targetSlot"
+                    ).exec()
+                    if (setNextActiveSlot.isSuccess) {
+                        logs.add("- Switch done")
+                        logs.add("- Writing boot marker script...")
+                        val markBootableScript = shell.newJob().add(
+                            "mkdir -p /data/adb/post-fs-data.d && rm -rf /data/adb/post-fs-data.d/post_ota.sh && touch /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo \"chmod 0777 $patchDir/bootctl\" > /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo \"chown root:root 0777 $patchDir/bootctl\" > /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo \"$patchDir/bootctl mark-boot-successful\" > /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo >> /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo \"rm -rf $patchDir\" >> /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo >> /data/adb/post-fs-data.d/post_ota.sh",
+                            "echo \"rm -f /data/adb/post-fs-data.d/post_ota.sh\" >> /data/adb/post-fs-data.d/post_ota.sh",
+                            "chmod 0777 /data/adb/post-fs-data.d/post_ota.sh",
+                            "chown root:root /data/adb/post-fs-data.d/post_ota.sh",
                         ).to(logs, logs).exec()
-                        succ = result.isSuccess
-                    } else {
-                        builder.environment().put("ASH_STANDALONE", "1")
-                        builder.directory(patchDir)
-                        builder.redirectErrorStream(true)
-
-                        val process = builder.start()
-
-                        Thread {
-                            BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
-                                var line: String?
-                                while (reader.readLine().also { line = it } != null) {
-                                    patchLog += line
-                                    Log.i(TAG, "" + line)
-                                    patchLog += "\n"
-                                }
-                            }
-                        }.start()
-                        succ = process.waitFor() == 0
-                    }
-
-                    if (!succ) {
-                        val msg = " Patch failed."
-                        error = msg
-        //                error += result.err.joinToString("\n")
-                        logs.add(error)
-                        logs.add("****************************")
-                        patching = false
-                        return@launch
-                    }
-
-                    // Move the stock boot backup to where the unpatch flow expects it;
-                    // boot_patch.sh leaves ori.img in the app-private work dir, and the
-                    // OTA post_ota.sh cleanup deletes that dir on reboot. Only created
-                    // when the boot image was not already patched.
-                    shell.newJob().add(
-                        "[ -f $patchDir/ori.img ] && mkdir -p /data/adb/ap && cp $patchDir/ori.img /data/adb/ap/ && rm -f $patchDir/ori.img || true"
-                    ).to(logs, logs).exec()
-
-                    if (mode == PatchMode.PATCH_AND_INSTALL) {
-                        logs.add("- Reboot to finish the installation...")
-                        needReboot = true
-                        APApplication.markNeedReboot()
-                    } else if (mode == PatchMode.INSTALL_TO_NEXT_SLOT) {
-                        logs.add("- Connecting boot hal...")
-                        val bootctlStatus = shell.newJob().add(
-                            "cd $patchDir", "chmod 0777 $patchDir/bootctl", "./bootctl hal-info"
-                        ).to(logs, logs).exec()
-                        if (!bootctlStatus.isSuccess) {
-                            logs.add("[X] Failed to connect to boot hal, you may need switch slot manually")
+                        if (markBootableScript.isSuccess) {
+                            logs.add("- Boot marker script write done")
                         } else {
-                            val currSlot = shellForResult(
-                                shell, "cd $patchDir", "./bootctl get-current-slot"
-                            ).out.toString()
-                            val targetSlot = if (currSlot.contains("0")) {
-                                1
-                            } else {
-                                0
-                            }
-                            logs.add("- Switching to next slot: $targetSlot...")
-                            val setNextActiveSlot = shell.newJob().add(
-                                "cd $patchDir", "./bootctl set-active-boot-slot $targetSlot"
-                            ).exec()
-                            if (setNextActiveSlot.isSuccess) {
-                                logs.add("- Switch done")
-                                logs.add("- Writing boot marker script...")
-                                val markBootableScript = shell.newJob().add(
-                                    "mkdir -p /data/adb/post-fs-data.d && rm -rf /data/adb/post-fs-data.d/post_ota.sh && touch /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo \"chmod 0777 $patchDir/bootctl\" > /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo \"chown root:root 0777 $patchDir/bootctl\" > /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo \"$patchDir/bootctl mark-boot-successful\" > /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo >> /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo \"rm -rf $patchDir\" >> /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo >> /data/adb/post-fs-data.d/post_ota.sh",
-                                    "echo \"rm -f /data/adb/post-fs-data.d/post_ota.sh\" >> /data/adb/post-fs-data.d/post_ota.sh",
-                                    "chmod 0777 /data/adb/post-fs-data.d/post_ota.sh",
-                                    "chown root:root /data/adb/post-fs-data.d/post_ota.sh",
-                                ).to(logs, logs).exec()
-                                if (markBootableScript.isSuccess) {
-                                    logs.add("- Boot marker script write done")
-                                } else {
-                                    logs.add("[X] Boot marker scripts write failed")
-                                }
-                            }
-                        }
-                        logs.add("- Reboot to finish the installation...")
-                        needReboot = true
-                        APApplication.markNeedReboot()
-                    } else if (mode == PatchMode.PATCH_ONLY) {
-                        val newBootFile = patchDir.getChildFile("new-boot.img")
-                        val outDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                        if (!outDir.exists()) outDir.mkdirs()
-                        val outPath = File(outDir, outFilename)
-                        val inputUri = newBootFile.getUri(apApp)
-
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            val outUri = createDownloadUri(apApp, outFilename)
-                            succ = insertDownload(apApp, outUri, inputUri)
-                        } else {
-                            newBootFile.inputStream().copyAndClose(outPath.outputStream())
-                        }
-                        if (succ) {
-                            logs.add(" Output file is written to ")
-                            logs.add(" ${outPath.path}")
-                        } else {
-                            logs.add(" Write patched boot.img failed")
+                            logs.add("[X] Boot marker scripts write failed")
                         }
                     }
-                    logs.add("****************************")
-                    patchdone = true
-                    patching = false
-                } finally {
-                    patching = false
+                }
+                logs.add("- Reboot to finish the installation...")
+                needReboot = true
+                APApplication.markNeedReboot()
+            } else if (mode == PatchMode.PATCH_ONLY) {
+                val newBootFile = patchDir.getChildFile("new-boot.img")
+                val outDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!outDir.exists()) outDir.mkdirs()
+                val outPath = File(outDir, outFilename)
+                val inputUri = newBootFile.getUri(apApp)
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val outUri = createDownloadUri(apApp, outFilename)
+                    succ = insertDownload(apApp, outUri, inputUri)
+                } else {
+                    newBootFile.inputStream().copyAndClose(outPath.outputStream())
+                }
+                if (succ) {
+                    logs.add(" Output file is written to ")
+                    logs.add(" ${outPath.path}")
+                } else {
+                    logs.add(" Write patched boot.img failed")
                 }
             }
+            logs.add("****************************")
+            patchdone = true
+            patching = false
+        } finally {
+            patching = false
         }
     }
 

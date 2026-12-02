@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -56,6 +58,7 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
@@ -65,6 +68,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 // Hand-off channel from this screen to the Patches screen; a plain var would not
 // notify the LaunchedEffect consuming it there.
 var selectedBootImage by mutableStateOf<Uri?>(null)
+
+// OTA URL handed to the Patches screen, which extracts and patches it.
+var otaUrlRequest by mutableStateOf<String?>(null)
 
 private data class InstallEnvironment(
     val rootAvailable: Boolean,
@@ -78,6 +84,7 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
     var environment by remember { mutableStateOf<InstallEnvironment?>(null) }
     var selectedMethod by remember { mutableStateOf<InstallMethodType?>(null) }
     var showInactiveSlotConfirm by remember { mutableStateOf(false) }
+    var showOtaDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         environment = withContext(Dispatchers.IO) {
@@ -118,6 +125,10 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
                         addCategory(Intent.CATEGORY_OPENABLE)
                     },
                 )
+            }
+
+            InstallMethodType.OtaUrl -> {
+                showOtaDialog = true
             }
 
             InstallMethodType.DirectInstall -> {
@@ -199,6 +210,19 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
         }
     }
 
+    if (showOtaDialog) {
+        OtaUrlDialog(
+            onDismiss = { showOtaDialog = false },
+            onConfirm = { url ->
+                showOtaDialog = false
+                otaUrlRequest = url
+                navigator.navigate(
+                    PatchesDestination(PatchesViewModel.PatchMode.PATCH_ONLY),
+                )
+            },
+        )
+    }
+
     if (showInactiveSlotConfirm) {
         Dialog(
             onDismissRequest = { showInactiveSlotConfirm = false },
@@ -259,6 +283,93 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
 @StringRes
 private fun InstallMethodType.labelRes(): Int = when (this) {
     InstallMethodType.SelectFile -> R.string.mode_select_page_select_file
+    InstallMethodType.OtaUrl -> R.string.mode_select_page_ota_url
     InstallMethodType.DirectInstall -> R.string.mode_select_page_patch_and_install
     InstallMethodType.InactiveSlot -> R.string.mode_select_page_install_inactive_slot
+}
+
+private fun isValidOtaUrl(url: String): Boolean {
+    val trimmed = url.trim()
+    return (trimmed.startsWith("http://", ignoreCase = true) ||
+        trimmed.startsWith("https://", ignoreCase = true)) &&
+        trimmed.length > 10 &&
+        !trimmed.any { it.isWhitespace() }
+}
+
+@Composable
+private fun OtaUrlDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var url by remember { mutableStateOf("") }
+    var showError by remember { mutableStateOf(false) }
+    val urlValid = isValidOtaUrl(url)
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp),
+                insideMargin = PaddingValues(20.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.patch_ota_dialog_title),
+                    style = MiuixTheme.textStyles.title4,
+                )
+                Spacer(Modifier.height(10.dp))
+                TextField(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        if (showError) showError = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(R.string.patch_ota_url_label),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                )
+                if (showError && !urlValid) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.patch_ota_url_invalid),
+                        style = MiuixTheme.textStyles.body2,
+                        color = MiuixTheme.colorScheme.error,
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    TextButton(
+                        text = stringResource(android.R.string.cancel),
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        onClick = {
+                            if (!urlValid) {
+                                showError = true
+                            } else {
+                                onConfirm(url.trim())
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColorsPrimary(),
+                    ) {
+                        Text(stringResource(R.string.patch_ota_extract_action))
+                    }
+                }
+            }
+        }
+    }
 }

@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">游戏规则严格执行，作弊？没门！</string>
     <string name="settings_selinux_mode_permissive_summary">游戏规则只记违规不惩罚，等于作弊不管</string>
+    <string name="mode_select_page_ota_url">从在线 OTA 链接取 Boot 镜像锻造</string>
+    <string name="patch_ota_dialog_title">在线 OTA 取胚锻造</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_invalid">请填入有效的 http:// 或 https:// 链接</string>
+    <string name="patch_ota_extracting">正在从 OTA 链接取 Boot 镜像…</string>
+    <string name="patch_ota_patching">正在锻造…</string>
+    <string name="patch_ota_extract_action">开始锻造</string>
+    <string name="patch_ota_done">锻造完成</string>
 </resources>

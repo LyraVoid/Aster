@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">魔法结界将严格执行所有魔法规则</string>
     <string name="settings_selinux_mode_permissive_summary">魔法结界仅记录违规行为，不会阻止</string>
+    <string name="mode_select_page_ota_url">从星之 OTA 咒文取回圣核并施法</string>
+    <string name="patch_ota_dialog_title">星之 OTA 取核施法</string>
+    <string name="patch_ota_url_label">OTA 咒文链接</string>
+    <string name="patch_ota_url_invalid">请写下有效的 http:// 或 https:// 咒文链接</string>
+    <string name="patch_ota_extracting">正在从星之 OTA 取回 Boot 圣核…</string>
+    <string name="patch_ota_patching">正在施法…</string>
+    <string name="patch_ota_extract_action">开始施法</string>
+    <string name="patch_ota_done">施法完成</string>
 </resources>

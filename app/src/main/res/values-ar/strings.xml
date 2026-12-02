@@ -596,4 +596,12 @@
     <string name="settings_selinux_current_mode">الحالي: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux يفرض قواعد الوصول بالكامل</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux يسجل الانتهاكات فقط، لا يرفض</string>
+    <string name="mode_select_page_ota_url">استخراج وتعديل من رابط OTA</string>
+    <string name="patch_ota_dialog_title">استخراج وتعديل من OTA</string>
+    <string name="patch_ota_url_label">رابط OTA</string>
+    <string name="patch_ota_url_invalid">أدخل رابط http:// أو https:// صالحًا</string>
+    <string name="patch_ota_extracting">جارٍ استخراج صورة boot من رابط OTA…</string>
+    <string name="patch_ota_patching">جارٍ التعديل…</string>
+    <string name="patch_ota_extract_action">بدء التعديل</string>
+    <string name="patch_ota_done">اكتمل التعديل</string>
 </resources>

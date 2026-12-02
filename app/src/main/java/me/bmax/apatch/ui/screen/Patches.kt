@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,6 +61,7 @@ import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.component.WarningCard
 import me.bmax.apatch.ui.component.WarningCardTone
 import me.bmax.apatch.ui.viewmodel.KPModel
+import me.bmax.apatch.ui.viewmodel.OtaPatchState
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.isJailbreakMode
@@ -73,6 +75,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -158,6 +161,13 @@ fun Patches(
             PatchModeCard(mode)
             PatchErrorCard(viewModel.error)
             KernelPatchImageCard(viewModel.kpimgInfo)
+
+            // Consume an OTA URL chosen on the install-mode screen
+            LaunchedEffect(otaUrlRequest) {
+                val url = otaUrlRequest ?: return@LaunchedEffect
+                otaUrlRequest = null
+                withStoragePermission { viewModel.patchFromOta(url) }
+            }
 
             // Consume a boot image chosen on the install-mode screen
             LaunchedEffect(selectedBootImage) {
@@ -315,6 +325,13 @@ fun Patches(
             }
         }
     }
+
+    OtaPatchProgressDialog(
+        state = viewModel.otaPatch,
+        log = if (viewModel.otaPatch.isExtracting) viewModel.otaLog else viewModel.patchLog,
+        onCancel = viewModel::cancelOtaPatch,
+        onDismiss = viewModel::dismissOtaPatch,
+    )
 }
 
 @Composable
@@ -793,4 +810,101 @@ private fun PatchesTopBar(onBack: () -> Unit) {
             }
         },
     )
+}
+
+@Composable
+private fun OtaPatchProgressDialog(
+    state: OtaPatchState,
+    log: String,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (!state.visible) return
+    val canDismiss = !state.isExtracting && !state.isPatching
+    val logScrollState = rememberScrollState()
+
+    val title = when {
+        state.error.isNotEmpty() -> stringResource(R.string.patch_item_error)
+        state.isDone -> stringResource(R.string.patch_ota_done)
+        state.isPatching -> stringResource(R.string.patch_ota_patching)
+        else -> stringResource(R.string.patch_ota_extracting)
+    }
+
+    LaunchedEffect(log) {
+        logScrollState.animateScrollTo(logScrollState.maxValue)
+    }
+
+    OverlayDialog(
+        show = true,
+        title = title,
+        onDismissRequest = { if (canDismiss) onDismiss() },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (state.isExtracting || state.isPatching) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = state.statusText.ifBlank { title },
+                        style = MiuixTheme.textStyles.body2,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+            }
+
+            if (state.error.isNotEmpty()) {
+                Text(
+                    text = state.error,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.error,
+                )
+            }
+
+            if (log.isNotBlank()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 100.dp, max = 260.dp),
+                    insideMargin = PaddingValues(10.dp),
+                    colors = CardDefaults.defaultColors(
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MiuixTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    SelectionContainer {
+                        Text(
+                            modifier = Modifier.verticalScroll(logScrollState),
+                            text = log,
+                            style = MiuixTheme.textStyles.body2.copy(
+                                fontFamily = FontFamily.Monospace,
+                            ),
+                        )
+                    }
+                }
+            }
+
+            when {
+                state.isExtracting -> TextButton(
+                    text = stringResource(android.R.string.cancel),
+                    onClick = onCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                state.isPatching -> TextButton(
+                    text = stringResource(R.string.patch_ota_patching),
+                    enabled = false,
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                else -> TextButton(
+                    text = stringResource(android.R.string.ok),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
+        }
+    }
 }

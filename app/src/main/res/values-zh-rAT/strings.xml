@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">圣界结界将严格执行所有神圣法则</string>
     <string name="settings_selinux_mode_permissive_summary">圣界结界仅记录违规行为，不会阻止</string>
+    <string name="mode_select_page_ota_url">自云端 OTA 圣谕取圣像并加持</string>
+    <string name="patch_ota_dialog_title">云端 OTA 取像加持</string>
+    <string name="patch_ota_url_label">OTA 圣谕之链</string>
+    <string name="patch_ota_url_invalid">请择写有效之 http:// 或 https:// 圣链</string>
+    <string name="patch_ota_extracting">正自 OTA 圣链取 Boot 圣像…</string>
+    <string name="patch_ota_patching">加持中…</string>
+    <string name="patch_ota_extract_action">开始祝祷</string>
+    <string name="patch_ota_done">加持礼成</string>
 </resources>

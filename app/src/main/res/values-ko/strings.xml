@@ -596,4 +596,12 @@
     <string name="settings_selinux_current_mode">현재: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux가 액세스 규칙을 완전히 강제합니다.</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux가 위반 사항만 기록하며 거부하지 않습니다.</string>
+    <string name="mode_select_page_ota_url">온라인 OTA URL에서 추출 후 패치</string>
+    <string name="patch_ota_dialog_title">온라인 OTA 추출 및 패치</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_invalid">유효한 http:// 또는 https:// URL을 입력하세요</string>
+    <string name="patch_ota_extracting">OTA URL에서 Boot 이미지를 추출하는 중…</string>
+    <string name="patch_ota_patching">패치 적용 중…</string>
+    <string name="patch_ota_extract_action">패치 시작</string>
+    <string name="patch_ota_done">패치 완료</string>
 </resources>

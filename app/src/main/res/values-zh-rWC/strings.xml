@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">当下: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">禁守令严苛执行，绝无通融</string>
     <string name="settings_selinux_mode_permissive_summary">禁守令仅记录违规，不予惩戒</string>
+    <string name="mode_select_page_ota_url">自云端 OTA 仙简取仙躯镜像炼符</string>
+    <string name="patch_ota_dialog_title">云端 OTA 取躯炼符</string>
+    <string name="patch_ota_url_label">OTA 仙简</string>
+    <string name="patch_ota_url_invalid">请书有效之 http:// 或 https:// 仙简</string>
+    <string name="patch_ota_extracting">正自 OTA 仙简取 Boot 仙躯…</string>
+    <string name="patch_ota_patching">炼符中…</string>
+    <string name="patch_ota_extract_action">启渡劫炼符</string>
+    <string name="patch_ota_done">符成道就</string>
 </resources>

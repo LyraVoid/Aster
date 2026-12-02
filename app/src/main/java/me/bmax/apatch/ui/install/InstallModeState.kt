@@ -11,6 +11,7 @@ data class InstallModeState(
 
 enum class InstallMethodType {
     SelectFile,
+    OtaUrl,
     DirectInstall,
     InactiveSlot,
 }
@@ -25,6 +26,7 @@ fun resolveInstallModeState(
     } else {
         buildList {
             add(InstallMethodType.SelectFile)
+            add(InstallMethodType.OtaUrl)
             if (rootAvailable) {
                 add(InstallMethodType.DirectInstall)
                 if (isAbDevice) {

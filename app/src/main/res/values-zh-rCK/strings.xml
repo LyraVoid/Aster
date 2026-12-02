@@ -594,4 +594,12 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">完全严格执行厨房卫生规则</string>
     <string name="settings_selinux_mode_permissive_summary">仅记录卫生违规，不会拒绝</string>
+    <string name="mode_select_page_ota_url">从在线 OTA 链接取 Boot 镜像下锅修补</string>
+    <string name="patch_ota_dialog_title">在线 OTA 取材下锅</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_invalid">请填有效的 http:// 或 https:// 链接</string>
+    <string name="patch_ota_extracting">正在从 OTA 链接取 Boot 镜像…</string>
+    <string name="patch_ota_patching">正在动火…</string>
+    <string name="patch_ota_extract_action">开火动工</string>
+    <string name="patch_ota_done">出锅完成</string>
 </resources>

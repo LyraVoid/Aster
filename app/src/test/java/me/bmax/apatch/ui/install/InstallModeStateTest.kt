@@ -13,7 +13,10 @@ class InstallModeStateTest {
             jailbreakBlocked = false,
         )
 
-        assertEquals(listOf(InstallMethodType.SelectFile), state.methods)
+        assertEquals(
+            listOf(InstallMethodType.SelectFile, InstallMethodType.OtaUrl),
+            state.methods,
+        )
         assertEquals(true, state.showRootWarning)
         assertEquals(false, state.showJailbreakWarning)
     }
@@ -29,6 +32,7 @@ class InstallModeStateTest {
         assertEquals(
             listOf(
                 InstallMethodType.SelectFile,
+                InstallMethodType.OtaUrl,
                 InstallMethodType.DirectInstall,
                 InstallMethodType.InactiveSlot,
             ),
@@ -48,6 +52,7 @@ class InstallModeStateTest {
         assertEquals(
             listOf(
                 InstallMethodType.SelectFile,
+                InstallMethodType.OtaUrl,
                 InstallMethodType.DirectInstall,
             ),
             state.methods,
