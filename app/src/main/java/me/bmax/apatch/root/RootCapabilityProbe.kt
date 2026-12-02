@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
+import me.bmax.apatch.util.RootIo
 import me.bmax.apatch.util.ApdVersionResult
 import me.bmax.apatch.util.Version
 
@@ -68,15 +69,11 @@ internal object AndroidRootCapabilityProbe : RootCapabilityProbe {
             )
         }
 
-        val rootProbeSucceeded = runCatching {
-            Natives.su(0, null)
-        }.getOrElse {
-            return@withContext RootCapabilityProbeResult(
-                kernelPatch = RootLayerState.AVAILABLE,
-                androidPatch = RootLayerState.UNKNOWN,
-                rootAccess = RootAccessProbeState.ERROR,
-                error = RootCheckError.ROOT_PROBE_FAILED,
-            )
+        val rootProbeSucceeded = try {
+            RootIo.withRootBlocking { }
+            true
+        } catch (_: Exception) {
+            false
         }
 
         if (!rootProbeSucceeded) {

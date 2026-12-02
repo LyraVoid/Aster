@@ -24,6 +24,8 @@ import me.bmax.apatch.root.toRootDetailRead
 import me.bmax.apatch.ui.theme.CustomFont
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.APatchKeyHelper
+import me.bmax.apatch.util.RootIo
+import me.bmax.apatch.util.SuUnavailableException
 import me.bmax.apatch.util.ApdVersionResult
 import me.bmax.apatch.util.InstalledApdState
 import me.bmax.apatch.util.LauncherIconUtils
@@ -256,8 +258,11 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
 
                 thread {
                     try {
-                        val rc = Natives.su(0, null)
-                        if (!rc) {
+                        // Never elevate this thread with Natives.su(): the version checks below
+                        // open libsu's pooled workers, which would keep uid 0 afterwards.
+                        val needReboot = try {
+                            RootIo.withRootBlocking { File(NEED_REBOOT_FILE).exists() }
+                        } catch (_: SuUnavailableException) {
                             Log.e(TAG, "Native.su failed")
                             completeRootInitialization(
                                 sessionId = sessionId,
@@ -269,8 +274,6 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                             return@thread
                         }
 
-                        // Root is in hand on this thread, which is the only place that can give the
-                        // app's own directories back if an earlier install left them owned by root.
                         apApp.reclaimPrivateStorage()
 
                         // KernelPatch version
@@ -289,7 +292,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                         }
                         Log.d(TAG, "kp state: " + _kpStateLiveData.value)
 
-                        if (File(NEED_REBOOT_FILE).exists()) {
+                        if (needReboot) {
                             _kpStateLiveData.postValue(State.KERNELPATCH_NEED_REBOOT)
                         }
                         Log.d(TAG, "kp state: " + _kpStateLiveData.value)
@@ -339,17 +342,19 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
 
                             InstalledApdState.NEED_UPDATE -> {
                                 _apStateLiveData.postValue(State.ANDROIDPATCH_NEED_UPDATE)
-                                // su path
-                                val suPathFile = File(SU_PATH_FILE)
-                                if (suPathFile.exists()) {
-                                    val suPath = suPathFile.readLines()[0].trim()
-                                    if (
-                                        suPathRead.state == RootDetailState.AVAILABLE &&
-                                        suPathRead.value != suPath
-                                    ) {
-                                        Log.d(TAG, "su path: $suPath")
-                                        Natives.resetSuPath(suPath)
+                                val suPath = runCatching {
+                                    RootIo.withRootBlocking {
+                                        File(SU_PATH_FILE).takeIf { it.exists() }
+                                            ?.readLines()?.firstOrNull()?.trim()
                                     }
+                                }.getOrNull()
+                                if (
+                                    !suPath.isNullOrEmpty() &&
+                                    suPathRead.state == RootDetailState.AVAILABLE &&
+                                    suPathRead.value != suPath
+                                ) {
+                                    Log.d(TAG, "su path: $suPath")
+                                    Natives.resetSuPath(suPath)
                                 }
                             }
                         }
