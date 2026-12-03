@@ -12,18 +12,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -39,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -48,6 +58,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ramcosta.composedestinations.annotation.Destination
@@ -60,6 +71,10 @@ import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.component.WarningCard
 import me.bmax.apatch.ui.component.WarningCardTone
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.ui.viewmodel.KPModel
 import me.bmax.apatch.ui.viewmodel.OtaPatchState
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
@@ -73,25 +88,26 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.File
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.Lock
-import top.yukonga.miuix.kmp.icon.extended.Play
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.icon.extended.Show
-import top.yukonga.miuix.kmp.icon.extended.Undo
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 private const val TAG = "Patches"
 
@@ -124,6 +140,8 @@ fun Patches(
 
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
     val scope = rememberCoroutineScope()
     var needKey by rememberSaveable { mutableStateOf(false) }
 
@@ -138,27 +156,68 @@ fun Patches(
     // it, rather than when the screen opens.
     val withStoragePermission = rememberStoragePermissionForWrite()
 
-    Scaffold(topBar = {
-        PatchesTopBar(onBack = dropUnlessResumed { navigator.popBackStack() })
-    }, floatingActionButton = {
-        if (viewModel.needReboot) {
-            PatchRebootAction(
-                onClick = {
-                    scope.launch(Dispatchers.IO) {
-                        reboot()
+    Scaffold(contentWindowInsets = WindowInsets.safeDrawing, topBar = {
+        PatchesTopBar(
+            onBack = dropUnlessResumed { navigator.popBackStack() },
+            scrollBehavior = scrollBehavior,
+            backdrop = backdrop,
+        )
+    }, bottomBar = {
+        if (!viewModel.running) {
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.95f))
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                val isUnpatch = mode == PatchesViewModel.PatchMode.UNPATCH
+                val hasImage = viewModel.kimgInfo.banner.isNotEmpty()
+                when {
+                    viewModel.patching -> PatchBottomButton(stringResource(R.string.patch_ota_patching), enabled = false) {}
+                    viewModel.needReboot -> PatchBottomButton(stringResource(R.string.reboot)) {
+                        scope.launch(Dispatchers.IO) { reboot() }
                     }
-                },
-            )
+                    viewModel.patchdone -> PatchBottomButton(stringResource(android.R.string.ok)) {
+                        navigator.popBackStack()
+                    }
+                    mode == PatchesViewModel.PatchMode.PATCH_ONLY && !hasImage -> {
+                        val launchPicker = rememberPatchFilePicker { data, uri ->
+                            Log.d(TAG, "select boot.img, data: $data, uri: $uri")
+                            viewModel.copyAndParseBootimg(uri)
+                        }
+                        PatchBottomButton(stringResource(R.string.patch_select_bootimg_btn), onClick = launchPicker)
+                    }
+                    hasImage -> {
+                        val isKeyReady = !needKey || (viewModel.superkey.isNotEmpty() && viewModel.checkSuperKeyValidation(viewModel.superkey))
+                        PatchBottomButton(
+                            text = stringResource(if (isUnpatch) R.string.patch_start_unpatch_btn else R.string.patch_start_patch_btn),
+                            enabled = isUnpatch || isKeyReady,
+                        ) {
+                            when {
+                                isUnpatch -> viewModel.doUnpatch()
+                                mode == PatchesViewModel.PatchMode.PATCH_ONLY -> withStoragePermission { viewModel.doPatch(mode, needKey) }
+                                else -> viewModel.doPatch(mode, needKey)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }) { innerPadding ->
         Column(
             modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
+                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .verticalScroll(scrollState)
+                .overScrollVertical()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            PatchModeCard(mode)
+            Text(text = stringResource(mode.sId), modifier = Modifier.align(Alignment.CenterHorizontally))
             PatchErrorCard(viewModel.error)
             KernelPatchImageCard(viewModel.kpimgInfo)
 
@@ -179,20 +238,6 @@ fun Patches(
                     selectedBootImage = null
                     viewModel.copyAndParseBootimg(bootImage)
                 }
-            }
-
-            if (
-                mode == PatchesViewModel.PatchMode.PATCH_ONLY &&
-                viewModel.kimgInfo.banner.isEmpty()
-            ) {
-                SelectFileButton(
-                    text = stringResource(R.string.patch_select_bootimg_btn),
-                    icon = MiuixIcons.File,
-                    onSelected = { data, uri ->
-                        Log.d(TAG, "select boot.img, data: $data, uri: $uri")
-                        viewModel.copyAndParseBootimg(uri)
-                    },
-                )
             }
 
             if (viewModel.bootSlot.isNotEmpty() || viewModel.bootDev.isNotEmpty()) {
@@ -263,45 +308,11 @@ fun Patches(
                 !viewModel.patchdone &&
                 mode != PatchesViewModel.PatchMode.UNPATCH
             ) {
-                SelectFileButton(
-                    text = stringResource(R.string.patch_embed_kpm_btn),
-                    icon = MiuixIcons.Add,
-                    onSelected = { data, uri ->
-                        Log.d(TAG, "select kpm, data: $data, uri: $uri")
-                        viewModel.embedKPM(uri)
-                    },
-                )
-            }
-
-            if (!viewModel.patching && !viewModel.patchdone) {
-                if (mode != PatchesViewModel.PatchMode.UNPATCH && viewModel.kimgInfo.banner.isNotEmpty()) {
-                    val isKeyReady = !needKey || (viewModel.superkey.isNotEmpty() && viewModel.checkSuperKeyValidation(viewModel.superkey))
-                    if (isKeyReady) {
-                        StartButton(
-                            text = stringResource(R.string.patch_start_patch_btn),
-                            icon = MiuixIcons.Play,
-                            onClick = {
-                                // Only a patch-only run leaves the patched image in Downloads.
-                                if (mode == PatchesViewModel.PatchMode.PATCH_ONLY) {
-                                    withStoragePermission { viewModel.doPatch(mode, needKey) }
-                                } else {
-                                    viewModel.doPatch(mode, needKey)
-                                }
-                            },
-                        )
-                    }
+                val launchPicker = rememberPatchFilePicker { data, uri ->
+                    Log.d(TAG, "select kpm, data: $data, uri: $uri")
+                    viewModel.embedKPM(uri)
                 }
-
-                if (
-                    mode == PatchesViewModel.PatchMode.UNPATCH &&
-                    viewModel.kimgInfo.banner.isNotEmpty()
-                ) {
-                    StartButton(
-                        text = stringResource(R.string.patch_start_unpatch_btn),
-                        icon = MiuixIcons.Undo,
-                        onClick = viewModel::doUnpatch,
-                    )
-                }
+                AddKpmCard(onClick = launchPicker)
             }
 
             if (viewModel.patching || viewModel.patchdone) {
@@ -335,105 +346,48 @@ fun Patches(
 }
 
 @Composable
-private fun PatchRebootAction(onClick: () -> Unit) {
-    val reboot = stringResource(R.string.reboot)
-    Button(
+private fun PatchBottomButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    TextButton(
+        text = text,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColorsPrimary(),
         onClick = onClick,
-        colors = ButtonDefaults.buttonColorsPrimary(),
-    ) {
-        Icon(
-            imageVector = MiuixIcons.Refresh,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MiuixTheme.colorScheme.onPrimary,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = reboot,
-            style = MiuixTheme.textStyles.button,
-        )
-    }
+    )
 }
 
 @Composable
-private fun StartButton(
-    text: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-) {
-    Button(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColorsPrimary(),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MiuixTheme.colorScheme.onPrimary,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = text,
-            style = MiuixTheme.textStyles.button,
-        )
-    }
-}
-
-@Composable
-private fun SelectFileButton(
-    text: String,
-    icon: ImageVector,
-    onSelected: (data: Intent, uri: Uri) -> Unit,
-) {
-    val selectFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) {
-        if (it.resultCode != Activity.RESULT_OK) {
-            return@rememberLauncherForActivityResult
-        }
-        val data = it.data ?: return@rememberLauncherForActivityResult
+private fun rememberPatchFilePicker(onSelected: (Intent, Uri) -> Unit): () -> Unit {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        val data = result.data ?: return@rememberLauncherForActivityResult
         val uri = data.data ?: return@rememberLauncherForActivityResult
         onSelected(data, uri)
     }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End,
-    ) {
-        Button(
-            onClick = {
-                selectFileLauncher.launch(
-                    Intent(Intent.ACTION_GET_CONTENT).apply {
-                        type = "*/*"
-                    },
-                )
-            },
-            colors = ButtonDefaults.buttonColors(),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MiuixTheme.colorScheme.onSecondaryVariant,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = text,
-                style = MiuixTheme.textStyles.button,
-            )
-        }
-    }
+    return { launcher.launch(Intent(Intent.ACTION_GET_CONTENT).apply { type = "*/*" }) }
 }
 
 @Composable
-private fun PatchModeCard(mode: PatchesViewModel.PatchMode) {
-    InfoCard {
-        Text(
-            text = stringResource(mode.sId),
-            style = MiuixTheme.textStyles.body1,
-            fontWeight = FontWeight.SemiBold,
-        )
+private fun AddKpmCard(onClick: () -> Unit) {
+    Card(pressFeedbackType = PressFeedbackType.Sink, showIndication = true, onClick = onClick) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MiuixIcons.Add,
+                contentDescription = null,
+                tint = MiuixTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.patch_embed_kpm_btn),
+                style = MiuixTheme.textStyles.body1,
+                color = MiuixTheme.colorScheme.primary,
+            )
+        }
     }
 }
 
@@ -673,14 +627,13 @@ private fun ExtraConfigDialog(
     var event by remember(kpmInfo) { mutableStateOf(kpmInfo.event) }
     var args by remember(kpmInfo) { mutableStateOf(kpmInfo.args) }
 
-    OverlayDialog(
+    WindowDialog(
         show = true,
         title = stringResource(R.string.kpm_control_dialog_title),
         onDismissRequest = onDismiss,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TextField(
                 value = event,
@@ -692,6 +645,7 @@ private fun ExtraConfigDialog(
                 label = stringResource(R.string.patch_item_extra_event),
                 singleLine = true,
             )
+            Spacer(Modifier.height(16.dp))
             TextField(
                 value = args,
                 onValueChange = {
@@ -702,16 +656,17 @@ private fun ExtraConfigDialog(
                 label = stringResource(R.string.patch_item_extra_args),
                 singleLine = true,
             )
+            Spacer(Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Button(
+                TextButton(
+                    text = stringResource(android.R.string.ok),
                     onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
             }
         }
     }
@@ -742,17 +697,13 @@ private fun PatchLogCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(12.dp),
-        colors = CardDefaults.defaultColors(
-            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MiuixTheme.colorScheme.onSurface,
-        ),
     ) {
         SelectionContainer {
             Text(
                 text = text,
-                style = MiuixTheme.textStyles.body2.copy(
-                    fontFamily = FontFamily.Monospace,
-                ),
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                fontFamily = FontFamily.Monospace,
             )
         }
     }
@@ -762,24 +713,21 @@ private fun PatchLogCard(
 }
 
 @Composable
-private fun InfoCard(content: @Composable () -> Unit) {
+private fun InfoCard(content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(12.dp),
-        colors = infoCardColors(),
-    ) {
-        content()
-    }
+        content = content,
+    )
 }
 
 @Composable
-private fun InfoTitle(text: String) {
+private fun ColumnScope.InfoTitle(text: String) {
     Text(
         text = text,
         style = MiuixTheme.textStyles.body1,
-        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.align(Alignment.CenterHorizontally),
     )
-    Spacer(Modifier.height(6.dp))
 }
 
 @Composable
@@ -787,7 +735,6 @@ private fun InfoLine(label: String, value: String) {
     Text(
         text = "$label $value",
         style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSecondaryContainer,
     )
 }
 
@@ -798,14 +745,22 @@ private fun infoCardColors() = CardDefaults.defaultColors(
 )
 
 @Composable
-private fun PatchesTopBar(onBack: () -> Unit) {
-    TopAppBar(
+private fun PatchesTopBar(onBack: () -> Unit, scrollBehavior: ScrollBehavior? = null, backdrop: LayerBackdrop? = null) {
+    val color = miuixBarColor(backdrop)
+    SmallTopAppBar(
+        modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f)
+            .background(color)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
+        color = color,
+        defaultWindowInsetsPadding = false,
         title = stringResource(R.string.patch_config_title),
+        scrollBehavior = scrollBehavior,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = MiuixIcons.Back,
                     contentDescription = stringResource(R.string.back),
+                    modifier = Modifier.padding(start = 20.dp),
                 )
             }
         },
@@ -834,7 +789,7 @@ private fun OtaPatchProgressDialog(
         logScrollState.animateScrollTo(logScrollState.maxValue)
     }
 
-    OverlayDialog(
+    WindowDialog(
         show = true,
         title = title,
         onDismissRequest = { if (canDismiss) onDismiss() },

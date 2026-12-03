@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,11 +60,16 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.CheckboxPreference
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.window.WindowDialog
 
 // Hand-off channel from this screen to the Patches screen; a plain var would not
 // notify the LaunchedEffect consuming it there.
@@ -82,9 +88,10 @@ private data class InstallEnvironment(
 @Composable
 fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
     var environment by remember { mutableStateOf<InstallEnvironment?>(null) }
-    var selectedMethod by remember { mutableStateOf<InstallMethodType?>(null) }
+    var selectedMethod by rememberSaveable { mutableStateOf<InstallMethodType?>(null) }
     var showInactiveSlotConfirm by remember { mutableStateOf(false) }
     var showOtaDialog by remember { mutableStateOf(false) }
+    val backdrop = rememberMiuixBackdrop()
 
     LaunchedEffect(Unit) {
         environment = withContext(Dispatchers.IO) {
@@ -145,7 +152,9 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SmallTopAppBar(
+                modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f),
+                color = miuixBarColor(backdrop),
                 title = stringResource(R.string.mode_select_page_title),
                 navigationIcon = {
                     IconButton(
@@ -173,38 +182,47 @@ fun InstallModeSelectScreen(navigator: DestinationsNavigator) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .miuixBackdropLayer(backdrop)
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp),
+                    .padding(innerPadding)
+                    .padding(16.dp),
             ) {
                 if (modeState.showJailbreakWarning) {
                     WarningCard(
                         message = stringResource(R.string.jailbreak_no_patch),
                         tone = WarningCardTone.Neutral,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     )
+                    Spacer(Modifier.height(16.dp))
                 }
                 if (modeState.showRootWarning) {
                     WarningCard(
                         message = stringResource(R.string.home_install_unknown_summary),
                         tone = WarningCardTone.Neutral,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     )
+                    Spacer(Modifier.height(16.dp))
                 }
                 if (modeState.methods.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        insideMargin = PaddingValues(vertical = 4.dp),
-                    ) {
+                    Card {
                         modeState.methods.forEach { method ->
-                            ArrowPreference(
+                            CheckboxPreference(
                                 title = stringResource(method.labelRes()),
-                                onClick = { onSelect(method) },
+                                summary = stringResource(method.summaryRes()),
+                                checked = method == selectedMethod,
+                                onCheckedChange = { checked -> selectedMethod = method.takeIf { checked } },
                             )
                         }
                     }
+                    TextButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                        text = stringResource(when (selectedMethod) {
+                            InstallMethodType.SelectFile -> R.string.action_select_file
+                            InstallMethodType.OtaUrl -> R.string.action_enter_ota_url
+                            else -> R.string.action_start_install
+                        }),
+                        onClick = { selectedMethod?.let(onSelect) },
+                        enabled = selectedMethod != null,
+                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                    )
                 }
             }
         }
@@ -288,6 +306,13 @@ private fun InstallMethodType.labelRes(): Int = when (this) {
     InstallMethodType.InactiveSlot -> R.string.mode_select_page_install_inactive_slot
 }
 
+private fun InstallMethodType.summaryRes(): Int = when (this) {
+    InstallMethodType.SelectFile -> R.string.mode_install_method_select_file_summary
+    InstallMethodType.OtaUrl -> R.string.mode_install_method_ota_url_summary
+    InstallMethodType.DirectInstall -> R.string.mode_install_method_direct_install_summary
+    InstallMethodType.InactiveSlot -> R.string.mode_install_method_inactive_slot_summary
+}
+
 private fun isValidOtaUrl(url: String): Boolean {
     val trimmed = url.trim()
     return (trimmed.startsWith("http://", ignoreCase = true) ||
@@ -301,74 +326,57 @@ private fun OtaUrlDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var url by remember { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
     val urlValid = isValidOtaUrl(url)
 
-    Dialog(
+    WindowDialog(
+        show = true,
+        title = stringResource(R.string.patch_ota_dialog_title),
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 560.dp),
-                insideMargin = PaddingValues(20.dp),
-            ) {
+        Column(Modifier.fillMaxWidth()) {
+            TextField(
+                value = url,
+                onValueChange = {
+                    url = it
+                    if (showError) showError = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.patch_ota_url_label),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            )
+            if (showError && !urlValid) {
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.patch_ota_dialog_title),
-                    style = MiuixTheme.textStyles.title4,
+                    text = stringResource(R.string.patch_ota_url_invalid),
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.error,
                 )
-                Spacer(Modifier.height(10.dp))
-                TextField(
-                    value = url,
-                    onValueChange = {
-                        url = it
-                        if (showError) showError = false
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TextButton(
+                    text = stringResource(android.R.string.cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    text = stringResource(R.string.patch_ota_extract_action),
+                    onClick = {
+                        if (!urlValid) {
+                            showError = true
+                        } else {
+                            onConfirm(url.trim())
+                        }
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = stringResource(R.string.patch_ota_url_label),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
-                if (showError && !urlValid) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.patch_ota_url_invalid),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.error,
-                    )
-                }
-                Spacer(Modifier.height(18.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    TextButton(
-                        text = stringResource(android.R.string.cancel),
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Button(
-                        onClick = {
-                            if (!urlValid) {
-                                showError = true
-                            } else {
-                                onConfirm(url.trim())
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColorsPrimary(),
-                    ) {
-                        Text(stringResource(R.string.patch_ota_extract_action))
-                    }
-                }
             }
         }
     }
