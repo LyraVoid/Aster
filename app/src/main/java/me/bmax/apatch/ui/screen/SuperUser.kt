@@ -3,8 +3,6 @@ package me.bmax.apatch.ui.screen
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +35,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,9 +47,11 @@ import coil3.request.crossfade
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
-import me.bmax.apatch.ui.component.IndicatorSwitch
-import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.shell.LocalMainPagerState
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.CapabilityNotice
@@ -69,29 +67,29 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InputField
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.SearchBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.All
 import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.GridView
 import top.yukonga.miuix.kmp.icon.extended.Blocklist
-import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.icon.extended.Reset
-import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.extended.Sort
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.overlay.OverlayListPopup
+import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -103,6 +101,7 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
     val viewModel = viewModel<SuperUserViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     val layoutDirection = LocalLayoutDirection.current
     val context = LocalContext.current
@@ -156,6 +155,7 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
                     onSortChange = viewModel::updateSort,
                     onEnterSelection = viewModel::enterSelectionMode,
                     scrollBehavior = scrollBehavior,
+                    backdrop = backdrop,
                 )
             }
         },
@@ -176,15 +176,15 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
+                    .miuixBackdropLayer(backdrop)
                     .overScrollVertical()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding() + 8.dp,
-                    bottom = innerPadding.calculateBottomPadding() + me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current + 24.dp,
+                    bottom = innerPadding.calculateBottomPadding() + me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current + 16.dp,
                     start = innerPadding.calculateStartPadding(layoutDirection),
                     end = innerPadding.calculateEndPadding(layoutDirection),
                 ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!uiState.isKernelPatchReady) {
                     item(key = "capability-notice") {
@@ -252,7 +252,7 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
     // The last thing the reader sees before the lot changes at once, and the only place the count
     // of what is about to change is said out loud.
     pendingBatch?.let { batch ->
-        OverlayDialog(
+        WindowDialog(
             show = true,
             title = stringResource(batch.confirmTitleRes(), viewModel.selectedCount),
             onDismissRequest = { pendingBatch = null },
@@ -305,20 +305,12 @@ private fun SuperUserTopBar(
     onSortChange: (SuperUserSort) -> Unit,
     onEnterSelection: () -> Unit,
     scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
 ) {
-    var showMenu by rememberSaveable { mutableStateOf(false) }
-    val subtitle = if (
-        (uiState.isLoading && uiState.totalAppCount == 0) ||
-        (uiState.errorMessage != null && uiState.totalAppCount == 0)
-    ) {
-        ""
-    } else {
-        stringResource(R.string.su_summary_granted, uiState.allowedUidCount)
-    }
-
     TopAppBar(
+        modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f),
+        color = miuixBarColor(backdrop),
         title = stringResource(R.string.su_title),
-        subtitle = subtitle,
         scrollBehavior = scrollBehavior,
         actions = {
             // Picking apps sits beside the menu rather than inside it: it is a way of using the
@@ -329,53 +321,29 @@ private fun SuperUserTopBar(
                     contentDescription = stringResource(R.string.su_multi_select_enter),
                 )
             }
-            Box {
-                IconButton(onClick = { showMenu = true }) {
-                    Icon(
-                        imageVector = MiuixIcons.More,
-                        contentDescription = stringResource(R.string.su_more_actions),
-                    )
-                }
-
-                OverlayListPopup(
-                    show = showMenu,
-                    alignment = PopupPositionProvider.Align.BottomEnd,
-                    onDismissRequest = { showMenu = false },
-                ) {
-                    ListPopupColumn {
-                        SuperUserMenuItem(
-                            icon = MiuixIcons.Refresh,
-                            text = stringResource(R.string.su_refresh),
-                            onClick = {
-                                showMenu = false
-                                onRefresh()
-                            },
+            OverlayIconDropdownMenu(
+                entries = listOf(
+                    DropdownEntry(items = listOf(
+                        DropdownItem(
+                            text = stringResource(R.string.su_show_system_apps),
+                            selected = uiState.showSystemApps,
+                            onClick = onToggleSystemApps,
+                        ),
+                    )),
+                    DropdownEntry(items = SuperUserSort.entries.map { sort ->
+                        DropdownItem(
+                            text = stringResource(sort.labelRes()),
+                            selected = uiState.sortBy == sort,
+                            onClick = { onSortChange(sort) },
                         )
-                        SuperUserMenuItem(
-                            icon = MiuixIcons.GridView,
-                            text = if (uiState.showSystemApps) {
-                                stringResource(R.string.su_hide_system_apps)
-                            } else {
-                                stringResource(R.string.su_show_system_apps)
-                            },
-                            onClick = {
-                                showMenu = false
-                                onToggleSystemApps()
-                            },
-                        )
-                        SuperUserSort.entries.forEach { sort ->
-                            SuperUserMenuItem(
-                                icon = MiuixIcons.Sort,
-                                text = stringResource(sort.labelRes()),
-                                selected = uiState.sortBy == sort,
-                                onClick = {
-                                    showMenu = false
-                                    onSortChange(sort)
-                                },
-                            )
-                        }
-                    }
-                }
+                    }),
+                    DropdownEntry(items = listOf(
+                        DropdownItem(text = stringResource(R.string.su_refresh), onClick = onRefresh),
+                    )),
+                ),
+                collapseOnSelection = true,
+            ) {
+                Icon(imageVector = MiuixIcons.Sort, contentDescription = stringResource(R.string.su_more_actions))
             }
         },
         bottomContent = {
@@ -389,6 +357,7 @@ private fun SuperUserTopBar(
                         onQueryChange = onSearchChange,
                         onSearch = { onSearchExpandedChange(false) },
                         expanded = searchExpanded,
+                        label = stringResource(R.string.search_apps),
                         onExpandedChange = onSearchExpandedChange,
                     )
                 },
@@ -475,53 +444,6 @@ private fun SuperUserBatchButton(
     }
 }
 
-@Composable
-private fun SuperUserMenuItem(
-    icon: ImageVector,
-    text: String,
-    onClick: () -> Unit,
-    selected: Boolean = false,
-) {
-    val contentColor = if (selected) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MiuixTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(22.dp),
-            tint = contentColor,
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = text,
-            modifier = Modifier.weight(1f),
-            color = contentColor,
-        )
-        if (selected) {
-            Icon(
-                imageVector = MiuixIcons.Ok,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = contentColor,
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuperUserAppItem(
@@ -540,7 +462,7 @@ private fun SuperUserAppItem(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         showIndication = false,
         // The card is the target of a tap, not the label inside it: every app opens wherever it is
@@ -576,44 +498,41 @@ private fun SuperUserAppItem(
                         .crossfade(true)
                         .build(),
                     contentDescription = item.label,
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(48.dp),
+                    modifier = Modifier.size(48.dp),
                 )
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 12.dp),
+                        .padding(start = 10.dp),
                 ) {
                     Text(
                         text = item.label,
-                        style = MiuixTheme.textStyles.body1,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
+                        color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 1,
                     )
                     Text(
                         text = item.packageName,
                         style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantActions,
                         maxLines = 1,
                     )
 
-                    FlowRow(
-                        modifier = Modifier.padding(top = 2.dp),
-                    ) {
+                    FlowRow {
                         if (item.isExcluded) {
                             StatusBadge(
                                 label = stringResource(R.string.su_pkg_excluded_label),
                             )
                         }
                         if (item.isAllowed) {
-                            StatusBadge(label = "UID ${item.profileUid}")
+                            StatusBadge(label = "UID: ${item.profileUid}")
                             StatusBadge(label = "toUid ${item.profileToUid}")
                             StatusBadge(
                                 label = item.profileScontext.ifBlank {
                                     stringResource(R.string.su_selinux_via_hook)
                                 },
+                                secondary = true,
                             )
                         }
                     }
@@ -644,7 +563,7 @@ private fun SuperUserAppItem(
                         }
                     }
                 } else {
-                    IndicatorSwitch(
+                    Switch(
                         checked = item.isAllowed,
                         onCheckedChange = onToggleRoot,
                     )
@@ -655,21 +574,13 @@ private fun SuperUserAppItem(
             // leaves the app excluded, and the row says so straight away. While the page is picking
             // apps the row is a checkbox and nothing else, so this stays out of the way.
             AnimatedVisibility(visible = showExcludeSetting && !selectionMode) {
-                IndicatorSwitchPreference(
+                SwitchPreference(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),
                     title = stringResource(R.string.su_pkg_excluded_setting_title),
                     summary = stringResource(R.string.su_pkg_excluded_setting_summary),
                     checked = item.isExcluded,
-                    startAction = {
-                        Icon(
-                            imageVector = MiuixIcons.Lock,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        )
-                    },
                     onCheckedChange = onToggleExcluded,
                 )
             }
@@ -678,25 +589,13 @@ private fun SuperUserAppItem(
 }
 
 @Composable
-private fun StatusBadge(label: String) {
-    Box(
-        modifier = Modifier
-            .padding(top = 4.dp, end = 4.dp)
-            .background(
-                color = MiuixTheme.colorScheme.tertiaryContainer,
-                shape = RoundedCornerShape(4.dp),
-            ),
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-            color = MiuixTheme.colorScheme.onTertiaryContainer,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
-        )
-    }
+private fun StatusBadge(label: String, secondary: Boolean = false) {
+    StatusLabel(
+        label = label,
+        containerColor = if (secondary) MiuixTheme.colorScheme.secondaryContainer else MiuixTheme.colorScheme.tertiaryContainer,
+        contentColor = if (secondary) MiuixTheme.colorScheme.onSecondaryContainer else MiuixTheme.colorScheme.onTertiaryContainer,
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }
 
 @Composable
