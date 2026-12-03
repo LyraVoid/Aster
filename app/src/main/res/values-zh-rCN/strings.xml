@@ -542,8 +542,13 @@
     <string name="settings_launcher_icon_summary">在桌面显示 APatch 图标，替代 Aster 图标</string>
     <string name="settings_launcher_icon_app_colors">跟随软件配色</string>
     <string name="settings_launcher_icon_app_colors_summary">图标使用 App 当前主题配色，而非系统动态取色</string>
-    <string name="settings_magic_mount">Magic mount</string>
-    <string name="settings_magic_mount_summary">启用内置模块挂载，替代元模块挂载。更改后需重启生效。</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">自动</string>
+    <string name="settings_folk_mount_mode_builtin">内建 Folk Mount</string>
+    <string name="settings_folk_mount_mode_metamodule">仅元模块</string>
+    <string name="settings_folk_mount_mode_off">关闭挂载</string>
+    <string name="settings_folk_mount_boot_provider">本次启动：%1$s</string>
+    <string name="settings_magic_mount_summary">选择模块挂载方式。更改后需重启生效。</string>
     <string name="module_mount_unavailable">挂载方式不可用。请开启 Magic mount 或安装挂载元模块，然后重启。</string>
     <string name="module_mount_meta_disabled">Magic mount 已关闭，元模块也已禁用。请启用一种挂载方式，然后重启。</string>
     <string name="module_mount_meta_removing">Magic mount 已关闭，元模块待卸载。请开启 Magic mount 或保留元模块，然后重启。</string>

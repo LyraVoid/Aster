@@ -125,6 +125,13 @@ pub fn record(stage: &str, boot: &str) -> Result<String> {
         "kernelpatch_version": read("/sys/module/kernelpatch/version"),
         "kernelpatch": kernelpatch(),
         "magic_mount_enabled": Path::new(crate::defs::MAGIC_MOUNT_FILE).exists(),
+        "folk_mount_mode": crate::folk_mount::read_mount_mode()
+            .ok()
+            .map(|mode| mode.as_str()),
+        "folk_mount_next_provider": crate::folk_mount::resolve_provider()
+            .ok()
+            .map(|provider| provider.as_str()),
+        "folk_mount_boot_provider": crate::folk_mount::boot_provider(),
         "modules_enabled": module_count(),
         "module_mounts": module_mounts(),
         "safemode": safemode(),

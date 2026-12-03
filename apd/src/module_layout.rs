@@ -1,15 +1,17 @@
-//! Upgrade only the partition links created by Aster's former default installer.
-//! The imported Magic mount collector itself remains identical to FolkPatch main.
+//! Upgrade only the partition links created by Aster's former default installer
+//! so the built-in engine sees real directories under `system/`.
 use crate::defs;
 use anyhow::{Context, Result};
 use std::{fs, os::unix::fs::symlink, path::Path};
 
-pub fn prepare_magic_mount_modules() -> Result<()> {
+pub fn prepare_folk_mount_modules() -> Result<()> {
     for entry in fs::read_dir(defs::MODULE_DIR)? {
         let entry = entry?;
         if !entry.file_type()?.is_dir()
             || entry.path().join(defs::DISABLE_FILE_NAME).exists()
             || entry.path().join(defs::SKIP_MOUNT_FILE_NAME).exists()
+            || crate::module::read_module_prop(&entry.path())
+                .is_ok_and(|props| crate::metamodule::is_metamodule(&props))
         {
             continue;
         }

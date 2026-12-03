@@ -542,7 +542,12 @@
     <string name="settings_launcher_icon_summary">Mostrar el icono de APatch en el escritorio en lugar del icono de Aster</string>
     <string name="settings_launcher_icon_app_colors">Seguir los colores de la aplicación</string>
     <string name="settings_launcher_icon_app_colors_summary">Pintar el icono con el color del tema de la aplicación en lugar de la paleta del sistema</string>
-    <string name="settings_magic_mount">Montaje mágico</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Activar el montaje de módulos integrado en lugar del metamódulo. Los cambios se aplican tras reiniciar.</string>
     <string name="module_mount_unavailable">El montaje no está disponible. Activa el montaje mágico o instala un metamódulo de montaje y reinicia.</string>
     <string name="module_mount_meta_disabled">El montaje mágico está desactivado y el metamódulo también. Activa un método de montaje y reinicia.</string>

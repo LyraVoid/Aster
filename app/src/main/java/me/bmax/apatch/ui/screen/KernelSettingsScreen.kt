@@ -35,13 +35,15 @@ import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
 import me.bmax.apatch.ui.theme.miuixBackdropLayer
 import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
+import me.bmax.apatch.util.FOLK_MOUNT_MODES
+import me.bmax.apatch.util.FolkMountStatus
+import me.bmax.apatch.util.getFolkMountStatus
 import me.bmax.apatch.util.getKernelVersionCode
 import me.bmax.apatch.util.getSELinuxMode
 import me.bmax.apatch.util.isGkiKernel
-import me.bmax.apatch.util.isMagicMountEnabled
 import me.bmax.apatch.util.isGlobalNamespaceEnabled
 import me.bmax.apatch.util.rootShellForResult
-import me.bmax.apatch.util.setMagicMountEnabled
+import me.bmax.apatch.util.setFolkMountMode
 import me.bmax.apatch.util.setSELinuxMode
 import me.bmax.apatch.util.setGlobalNamespaceEnabled
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -52,6 +54,7 @@ import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 private data class KernelRuntimeInfo(
@@ -74,9 +77,9 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     val scope = rememberCoroutineScope()
     val prefs = APApplication.sharedPreferences
 
-    var magicMountEnabled by remember { mutableStateOf(false) }
-    var magicMountLoaded by remember { mutableStateOf(false) }
-    var magicMountSaving by remember { mutableStateOf(false) }
+    var folkMountStatus by remember { mutableStateOf<FolkMountStatus?>(null) }
+    var folkMountLoaded by remember { mutableStateOf(false) }
+    var folkMountSaving by remember { mutableStateOf(false) }
     var globalNamespaceEnabled by remember { mutableStateOf(false) }
     var namespaceLoaded by remember { mutableStateOf(false) }
     var kernelRuntime by remember { mutableStateOf<KernelRuntimeInfo?>(null) }
@@ -97,13 +100,13 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     )
 
     LaunchedEffect(kPatchReady, aPatchReady) {
-        magicMountLoaded = false
+        folkMountLoaded = false
         if (kPatchReady && aPatchReady) {
-            val result = withContext(Dispatchers.IO) { runCatching { isMagicMountEnabled() } }
-            result.onSuccess {
-                magicMountEnabled = it
-                magicMountLoaded = true
+            val status = withContext(Dispatchers.IO) {
+                runCatching { getFolkMountStatus() }.getOrNull()
             }
+            folkMountStatus = status
+            folkMountLoaded = status != null
         }
     }
 
@@ -186,27 +189,57 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                 item(key = "mounting") {
                     SettingsCard {
                         if (kPatchReady && aPatchReady) {
-                            IndicatorSwitchPreference(
+                            val modeLabels = listOf(
+                                stringResource(R.string.settings_folk_mount_mode_auto),
+                                stringResource(R.string.settings_folk_mount_mode_builtin),
+                                stringResource(R.string.settings_folk_mount_mode_metamodule),
+                                stringResource(R.string.settings_folk_mount_mode_off),
+                            )
+                            val selectedMode = FOLK_MOUNT_MODES
+                                .indexOf(folkMountStatus?.mode)
+                                .coerceAtLeast(0)
+                            val bootProvider = folkMountStatus?.bootProvider
+                            WindowDropdownPreference(
                                 title = stringResource(R.string.settings_magic_mount),
-                                summary = stringResource(R.string.settings_magic_mount_summary),
-                                checked = magicMountEnabled,
-                                enabled = magicMountLoaded && !magicMountSaving,
+                                summary = if (bootProvider != null) {
+                                    stringResource(
+                                        R.string.settings_folk_mount_boot_provider,
+                                        bootProvider,
+                                    )
+                                } else {
+                                    stringResource(R.string.settings_magic_mount_summary)
+                                },
+                                items = modeLabels,
+                                selectedIndex = selectedMode,
+                                enabled = folkMountLoaded && !folkMountSaving,
                                 startAction = { SettingsIcon(MiuixIcons.Layers) },
-                                onCheckedChange = { enabled ->
-                                    magicMountSaving = true
-                                    scope.launch {
-                                        try {
-                                            val success = withContext(Dispatchers.IO) {
-                                                runCatching { setMagicMountEnabled(enabled) }.getOrDefault(false)
+                                onSelectedIndexChange = { index ->
+                                    val mode = FOLK_MOUNT_MODES.getOrNull(index)
+                                    if (mode != null && mode != folkMountStatus?.mode) {
+                                        folkMountSaving = true
+                                        scope.launch {
+                                            try {
+                                                val success = withContext(Dispatchers.IO) {
+                                                    runCatching {
+                                                        setFolkMountMode(mode)
+                                                    }.getOrDefault(false)
+                                                }
+                                                if (success) {
+                                                    folkMountStatus =
+                                                        folkMountStatus?.copy(mode = mode)
+                                                }
+                                                Toast.makeText(
+                                                    context,
+                                                    if (success) {
+                                                        R.string.apm_reboot_to_apply
+                                                    } else {
+                                                        R.string.failure
+                                                    },
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                            } finally {
+                                                folkMountSaving = false
                                             }
-                                            if (success) magicMountEnabled = enabled
-                                            Toast.makeText(
-                                                context,
-                                                if (success) R.string.apm_reboot_to_apply else R.string.failure,
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        } finally {
-                                            magicMountSaving = false
                                         }
                                     }
                                 },

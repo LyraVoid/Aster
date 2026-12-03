@@ -524,7 +524,12 @@
     <string name="settings_launcher_icon_summary">桌面挂 APatch 的招牌，替掉 Aster 的</string>
     <string name="settings_launcher_icon_app_colors">跟着店里配色走</string>
     <string name="settings_launcher_icon_app_colors_summary">招牌用本店眼下的门面配色，不用系统动态配色</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">用内置的招牌菜挂载，替掉元招牌菜那套。改完得重新起火才生效。</string>
     <string name="module_mount_unavailable">挂载的路子用不了。开起 Magic mount，或者装个管挂载的元招牌菜，再重新起火。</string>
     <string name="module_mount_meta_disabled">Magic mount 关了，元招牌菜也停了。开起一种挂载路子，再重新起火。</string>

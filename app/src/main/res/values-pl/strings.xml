@@ -542,7 +542,12 @@
     <string name="settings_launcher_icon_summary">Pokaż na pulpicie ikonę APatch zamiast ikony Aster</string>
     <string name="settings_launcher_icon_app_colors">Zgodne z kolorami aplikacji</string>
     <string name="settings_launcher_icon_app_colors_summary">Pokoloruj ikonę kolorem motywu aplikacji zamiast paletą systemową</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Włącz wbudowane montowanie modułów zamiast metamodułu. Zmiany zaczną działać po ponownym uruchomieniu.</string>
     <string name="module_mount_unavailable">Montowanie jest niedostępne. Włącz Magic mount lub zainstaluj metamoduł montujący, a następnie uruchom ponownie.</string>
     <string name="module_mount_meta_disabled">Magic mount jest wyłączony, a metamoduł jest wyłączony. Włącz metodę montowania, a następnie uruchom ponownie.</string>

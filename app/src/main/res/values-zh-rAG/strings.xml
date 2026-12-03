@@ -526,7 +526,12 @@
     <string name="settings_launcher_icon_summary">在桌面上显示 APatch 图标，把 Aster 图标顶掉喵</string>
     <string name="settings_launcher_icon_app_colors">跟着软件配色走喵</string>
     <string name="settings_launcher_icon_app_colors_summary">图标用 App 当前的主题配色喵，不用系统的动态取色喵</string>
-    <string name="settings_magic_mount">Magic mount 喵</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">打开内置的模块挂载，来代替元模块挂载喵。改完要重启才会生效喵。</string>
     <string name="module_mount_unavailable">挂载方式用不了喵。请打开 Magic mount，或者装一个挂载元模块，然后重启喵。</string>
     <string name="module_mount_meta_disabled">Magic mount 关着，元模块也被禁用了喵。请启用其中一种挂载方式，然后重启喵。</string>

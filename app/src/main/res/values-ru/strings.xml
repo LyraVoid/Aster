@@ -542,7 +542,12 @@
     <string name="settings_launcher_icon_summary">Показывать на рабочем столе значок APatch вместо значка Aster</string>
     <string name="settings_launcher_icon_app_colors">Следовать цветам приложения</string>
     <string name="settings_launcher_icon_app_colors_summary">Окрашивать значок в цвет темы приложения вместо системной палитры</string>
-    <string name="settings_magic_mount">Магическое монтирование</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Включить встроенное монтирование модулей вместо метамодуля. Изменения вступят в силу после перезагрузки.</string>
     <string name="module_mount_unavailable">Монтирование недоступно. Включите магическое монтирование или установите метамодуль монтирования, затем перезагрузитесь.</string>
     <string name="module_mount_meta_disabled">Магическое монтирование выключено, а метамодуль отключён. Включите способ монтирования и перезагрузитесь.</string>

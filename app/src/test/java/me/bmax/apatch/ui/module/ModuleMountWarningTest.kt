@@ -11,6 +11,7 @@ class ModuleMountWarningTest {
         assertNull(
             resolveModuleMountWarning(
                 requiresMount = false,
+                nextProvider = "metamodule",
                 metaModulePropPresent = false,
                 metaModuleRemoved = false,
                 metaModuleDisabled = false,
@@ -24,6 +25,7 @@ class ModuleMountWarningTest {
             ModuleMountWarning.NOT_INSTALLED,
             resolveModuleMountWarning(
                 requiresMount = true,
+                nextProvider = "metamodule",
                 metaModulePropPresent = false,
                 metaModuleRemoved = false,
                 metaModuleDisabled = false,
@@ -37,6 +39,7 @@ class ModuleMountWarningTest {
             ModuleMountWarning.PENDING_REMOVAL,
             resolveModuleMountWarning(
                 requiresMount = true,
+                nextProvider = "metamodule",
                 metaModulePropPresent = true,
                 metaModuleRemoved = true,
                 metaModuleDisabled = true,
@@ -50,6 +53,7 @@ class ModuleMountWarningTest {
             ModuleMountWarning.DISABLED,
             resolveModuleMountWarning(
                 requiresMount = true,
+                nextProvider = "metamodule",
                 metaModulePropPresent = true,
                 metaModuleRemoved = false,
                 metaModuleDisabled = true,
@@ -62,38 +66,43 @@ class ModuleMountWarningTest {
         assertNull(
             resolveModuleMountWarning(
                 requiresMount = true,
+                nextProvider = "metamodule",
                 metaModulePropPresent = true,
                 metaModuleRemoved = false,
                 metaModuleDisabled = false,
             ),
         )
     }
+
     @Test
-    fun magicMountSupersedesEveryMetamoduleState() {
+    fun builtinProviderSupersedesEveryMetamoduleState() {
         listOf(false, true).forEach { present ->
             listOf(false, true).forEach { removed ->
                 listOf(false, true).forEach { disabled ->
-                    assertNull(resolveModuleMountWarning(
-                        requiresMount = true,
-                        metaModulePropPresent = present,
-                        metaModuleRemoved = removed,
-                        metaModuleDisabled = disabled,
-                        magicMountEnabled = true,
-                    ))
+                    assertNull(
+                        resolveModuleMountWarning(
+                            requiresMount = true,
+                            nextProvider = "builtin",
+                            metaModulePropPresent = present,
+                            metaModuleRemoved = removed,
+                            metaModuleDisabled = disabled,
+                        ),
+                    )
                 }
             }
         }
     }
 
     @Test
-    fun turningMagicMountOffRestoresTheMissingBackendWarning() {
-        assertEquals(ModuleMountWarning.NOT_INSTALLED, resolveModuleMountWarning(
-            requiresMount = true,
-            metaModulePropPresent = false,
-            metaModuleRemoved = false,
-            metaModuleDisabled = false,
-            magicMountEnabled = false,
-        ))
+    fun disabledMountingDoesNotWarn() {
+        assertNull(
+            resolveModuleMountWarning(
+                requiresMount = true,
+                nextProvider = "none",
+                metaModulePropPresent = false,
+                metaModuleRemoved = false,
+                metaModuleDisabled = false,
+            ),
+        )
     }
-
 }

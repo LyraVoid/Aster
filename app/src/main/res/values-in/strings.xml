@@ -542,7 +542,12 @@
     <string name="settings_launcher_icon_summary">Tampilkan ikon APatch di layar utama, bukan ikon Aster</string>
     <string name="settings_launcher_icon_app_colors">Ikuti warna aplikasi</string>
     <string name="settings_launcher_icon_app_colors_summary">Warnai ikon dengan warna tema aplikasi, bukan palet sistem</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Aktifkan pemasangan modul bawaan sebagai pengganti metamodul. Perubahan berlaku setelah mulai ulang.</string>
     <string name="module_mount_unavailable">Pemasangan tidak tersedia. Aktifkan Magic mount atau pasang metamodul pemasangan, lalu mulai ulang.</string>
     <string name="module_mount_meta_disabled">Magic mount nonaktif dan metamodul dinonaktifkan. Aktifkan salah satu metode pemasangan, lalu mulai ulang.</string>

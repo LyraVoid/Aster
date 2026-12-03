@@ -544,7 +544,12 @@
     <string name="settings_launcher_icon_summary">데스크톱에 Aster 아이콘 대신 APatch 아이콘을 표시합니다</string>
     <string name="settings_launcher_icon_app_colors">앱 색상 사용</string>
     <string name="settings_launcher_icon_app_colors_summary">시스템 팔레트 대신 앱 테마 색상으로 아이콘을 칠합니다</string>
-    <string name="settings_magic_mount">매직 마운트</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">메타 모듈 대신 내장 모듈 마운트를 사용합니다. 변경 사항은 재시작 후 적용됩니다.</string>
     <string name="module_mount_unavailable">마운트를 사용할 수 없습니다. 매직 마운트를 켜거나 마운트용 메타 모듈을 설치한 뒤 재시작하세요.</string>
     <string name="module_mount_meta_disabled">매직 마운트가 꺼져 있고 메타 모듈도 비활성화되어 있습니다. 마운트 방식을 하나 켠 뒤 재시작하세요.</string>

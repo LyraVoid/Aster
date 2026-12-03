@@ -544,7 +544,12 @@
     <string name="settings_launcher_icon_summary">デスクトップに Aster アイコンではなく APatch アイコンを表示します</string>
     <string name="settings_launcher_icon_app_colors">アプリの配色に従う</string>
     <string name="settings_launcher_icon_app_colors_summary">システムのパレットではなく、アプリのテーマカラーでアイコンを描画します</string>
-    <string name="settings_magic_mount">マジックマウント</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">メタモジュールの代わりに内蔵のモジュールマウントを有効にします。変更は再起動後に適用されます。</string>
     <string name="module_mount_unavailable">マウントを利用できません。マジックマウントを有効にするか、マウント用メタモジュールをインストールして再起動してください。</string>
     <string name="module_mount_meta_disabled">マジックマウントがオフで、メタモジュールも無効です。マウント方法を有効にして再起動してください。</string>

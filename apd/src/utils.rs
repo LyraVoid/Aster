@@ -40,6 +40,50 @@ pub fn ensure_dir_exists<T: AsRef<Path>>(dir: T) -> Result<()> {
     }
 }
 
+/// Write `contents` to `path` atomically: temp file in the same directory,
+/// fsync, rename, then fsync the directory.
+pub fn write_atomic(path: &Path, contents: &[u8]) -> Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    let dir = path.parent().context("atomic write target has no parent")?;
+    create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos());
+    let tmp_path = dir.join(format!(
+        ".{}.{}.{stamp}.tmp",
+        path.file_name()
+            .context("atomic write target has no file name")?
+            .to_string_lossy(),
+        std::process::id()
+    ));
+    let _ = std::fs::remove_file(&tmp_path);
+
+    let result = (|| -> Result<()> {
+        let mut tmp = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
+            .open(&tmp_path)
+            .with_context(|| format!("create {}", tmp_path.display()))?;
+        tmp.write_all(contents)
+            .with_context(|| format!("write {}", tmp_path.display()))?;
+        tmp.sync_all()
+            .with_context(|| format!("sync {}", tmp_path.display()))?;
+        std::fs::rename(&tmp_path, path)
+            .with_context(|| format!("rename {} to {}", tmp_path.display(), path.display()))?;
+        File::open(dir)
+            .and_then(|handle| handle.sync_all())
+            .with_context(|| format!("sync {}", dir.display()))?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp_path);
+    }
+    result
+}
+
 // todo: ensure
 pub fn ensure_binary<T: AsRef<Path>>(path: T) -> Result<()> {
     set_permissions(&path, Permissions::from_mode(0o755))?;
@@ -308,10 +352,6 @@ pub fn get_tmp_path() -> &'static str {
         return defs::TEMP_DIR;
     }
     ""
-}
-
-pub fn get_magic_mount_work_dir() -> String {
-    format!("{}/workdir/", get_tmp_path())
 }
 
 /// A consumer may close its pipe before the complete module list is written.

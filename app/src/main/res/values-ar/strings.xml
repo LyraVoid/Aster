@@ -544,7 +544,12 @@
     <string name="settings_launcher_icon_summary">إظهار أيقونة APatch على سطح المكتب بدلًا من أيقونة Aster</string>
     <string name="settings_launcher_icon_app_colors">اتّباع ألوان التطبيق</string>
     <string name="settings_launcher_icon_app_colors_summary">تلوين الأيقونة بلون سمة التطبيق بدلًا من لوحة النظام</string>
-    <string name="settings_magic_mount">التركيب السحري</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">تفعيل تركيب الوحدات المدمج بدلًا من الوحدة الفوقية. تُطبّق التغييرات بعد إعادة التشغيل.</string>
     <string name="module_mount_unavailable">التركيب غير متاح. فعّل التركيب السحري أو ثبّت وحدة فوقية للتركيب ثم أعد التشغيل.</string>
     <string name="module_mount_meta_disabled">التركيب السحري معطّل والوحدة الفوقية معطّلة. فعّل إحدى طرق التركيب ثم أعد التشغيل.</string>

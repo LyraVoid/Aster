@@ -160,7 +160,6 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
         }
     }
     let module_update_dir = defs::MODULE_UPDATE_DIR; //save module place
-    let module_dir = defs::MODULE_DIR; // run modules place
     let module_update_flag = Path::new(defs::WORKING_DIR).join(defs::UPDATE_FILE_NAME); // if update ,there will be renewed modules file
     assets::ensure_binaries().with_context(|| "binary missing")?;
 
@@ -190,16 +189,6 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
         warn!("load sepolicy.rule failed");
     }
 
-    let magic_mount_enabled = Path::new(defs::MAGIC_MOUNT_FILE).exists();
-    if magic_mount_enabled {
-        info!("Magic mount enabled; deferring mount to post-mount");
-    } else {
-        info!("Magic mount disabled");
-        if let Err(e) = metamodule::exec_mount_script(module_dir) {
-            warn!("execute metamodule mount failed: {e}");
-        }
-    }
-
     // exec modules post-fs-data scripts
     // TODO: Add timeout
     if let Err(e) = module::exec_stage_script("post-fs-data", true) {
@@ -216,14 +205,13 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     info!("remove update flag");
     let _ = fs::remove_file(module_update_flag);
 
-    run_stage("post-mount", superkey.clone(), true);
-
-    if magic_mount_enabled
-        && let Err(e) = crate::module_layout::prepare_magic_mount_modules()
-            .and_then(|()| crate::magic_mount::magic_mount(defs::AP_OVERLAY_SOURCE))
-    {
-        log::error!("Magic mount failed: {e}");
+    // Folk Mount: the provider runs before post-mount scripts, which expect
+    // the modules to be visible.
+    if let Err(e) = crate::folk_mount::mount_selected_provider(superkey.clone()) {
+        warn!("module mount failed: {e:#}");
     }
+
+    run_stage("post-mount", superkey.clone(), true);
 
     env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
     report_kernel(superkey, "post-fs-data", "after");
@@ -301,6 +289,10 @@ fn run_uid_monitor(superkey: Option<String>) {
 pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     info!("on_boot_completed triggered!");
     crate::runtime_safety::boot_check("boot-completed");
+
+    if let Err(e) = crate::mount_guard::clear_if_ours(std::path::Path::new(defs::MOUNT_INFLIGHT)) {
+        warn!("folk mount: could not clear the injection record: {e:#}");
+    }
 
     run_stage("boot-completed", superkey.clone(), false);
 
@@ -422,6 +414,11 @@ pub fn soft_reboot(superkey: Option<String>) -> Result<()> {
     }
 
     info!("post-fs-data");
+    // Mounts survive `stop`/`start`; the next cycle must not repeat a provider
+    // that already succeeded, but a failed one may retry.
+    if let Err(e) = crate::startup_epoch::advance_soft_reboot() {
+        warn!("could not advance the userspace startup generation: {e:#}");
+    }
     // Never abort the soft reboot here: the framework must always be restarted.
     // The daemonized stdin (dev null) keeps the supercall/truncate redirects from
     // blocking, so re-applying the boot stages is safe.

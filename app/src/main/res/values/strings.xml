@@ -608,8 +608,13 @@
     <string name="settings_launcher_icon_summary">Show the APatch icon on the desktop instead of the Aster icon</string>
     <string name="settings_launcher_icon_app_colors">Follow the app\'s colours</string>
     <string name="settings_launcher_icon_app_colors_summary">Paint the icon with the app\'s theme colour instead of the system palette</string>
-    <string name="settings_magic_mount">Magic mount</string>
-    <string name="settings_magic_mount_summary">Enable built-in module mounting instead of the metamodule. Changes apply after reboot.</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
+    <string name="settings_magic_mount_summary">Choose how modules are mounted. Changes apply after reboot.</string>
     <string name="module_mount_unavailable">Mounting is unavailable. Enable Magic mount or install a mounting metamodule, then reboot.</string>
     <string name="module_mount_meta_disabled">Magic mount is off and the metamodule is disabled. Enable a mounting method, then reboot.</string>
     <string name="module_mount_meta_removing">Magic mount is off and the metamodule is pending removal. Enable Magic mount or keep the metamodule, then reboot.</string>

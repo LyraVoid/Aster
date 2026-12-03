@@ -222,20 +222,50 @@ fun migrateStockBootBackup() {
     }
 }
 
-fun isMagicMountEnabled(): Boolean {
-    val marker = SuFile(APApplication.MAGIC_MOUNT_FILE)
-    marker.shell = getRootShell()
-    return marker.exists()
+data class FolkMountStatus(
+    val mode: String,
+    val nextProvider: String?,
+    val bootProvider: String?,
+    val bootResult: String,
+    val targetCount: Int?,
+    val metamoduleId: String?,
+    val metamoduleEnabled: Boolean,
+)
+
+internal val FOLK_MOUNT_MODES = listOf("auto", "builtin", "metamodule", "off")
+
+private val folkMountRevision = MutableStateFlow(0)
+internal val folkMountChanges = folkMountRevision.asStateFlow()
+
+fun getFolkMountStatus(): FolkMountStatus? {
+    val output = getRootShell().newJob()
+        .add("${APApplication.APD_PATH} folk-mount status --json")
+        .to(ArrayList(), null)
+        .exec().out
+        .joinToString("\n")
+        .trim()
+    if (output.isEmpty()) return null
+    return runCatching<FolkMountStatus?> {
+        val json = org.json.JSONObject(output)
+        if (json.optInt("schema_version", 0) != 1) return@runCatching null
+        FolkMountStatus(
+            mode = json.optString("configured_mode", "auto").ifEmpty { "auto" },
+            nextProvider = json.optString("next_provider").takeIf { it.isNotEmpty() },
+            bootProvider = json.optString("boot_provider").takeIf { it.isNotEmpty() },
+            bootResult = json.optString("boot_result", "unknown").ifEmpty { "unknown" },
+            targetCount = if (json.isNull("target_count")) null else json.optInt("target_count"),
+            metamoduleId = json.optString("metamodule_id").takeIf { it.isNotEmpty() },
+            metamoduleEnabled = json.optBoolean("metamodule_enabled", false),
+        )
+    }.getOrNull()
 }
 
-private val magicMountRevision = MutableStateFlow(0)
-internal val magicMountChanges = magicMountRevision.asStateFlow()
-
-fun setMagicMountEnabled(enabled: Boolean): Boolean {
+fun setFolkMountMode(mode: String): Boolean {
+    if (mode !in FOLK_MOUNT_MODES) return false
     val success = rootShellForResult(
-        "${if (enabled) "touch" else "rm -f"} ${APApplication.MAGIC_MOUNT_FILE}",
+        "${APApplication.APD_PATH} folk-mount set-mode $mode",
     ).isSuccess
-    if (success) magicMountRevision.update { it + 1 }
+    if (success) folkMountRevision.update { it + 1 }
     return success
 }
 

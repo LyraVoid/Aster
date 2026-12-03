@@ -524,7 +524,12 @@
     <string name="settings_launcher_icon_summary">于仙府桌面现 APatch 灵标，以代 Aster 灵标</string>
     <string name="settings_launcher_icon_app_colors">依仙器仙色</string>
     <string name="settings_launcher_icon_app_colors_summary">灵标用仙器当下仙容之色，而非天道动态取色</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">启用内置仙符洞天挂载，以代元仙符挂载。变更后需重铸仙躯生效。</string>
     <string name="module_mount_unavailable">洞天挂载之法不可用。请启 Magic mount 或凝炼挂载元仙符，而后重铸仙躯。</string>
     <string name="module_mount_meta_disabled">Magic mount 已闭，元仙符亦已封印。请启用其一挂载之法，而后重铸仙躯。</string>

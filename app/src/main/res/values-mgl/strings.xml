@@ -542,7 +542,12 @@
     <string name="settings_launcher_icon_summary">在桌面现出 APatch 图标，替代 Aster 图标</string>
     <string name="settings_launcher_icon_app_colors">跟随魔法工坊配色</string>
     <string name="settings_launcher_icon_app_colors_summary">图标使用 App 当前主题配色，而非星界动态取色</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">启用内置的魔法阵挂载系统，替代元模块挂载。更改后需重新觉醒生效。</string>
     <string name="module_mount_unavailable">挂载方式不可用。请开启 Magic mount 或安装挂载元模块，然后重新觉醒。</string>
     <string name="module_mount_meta_disabled">Magic mount 已关闭，元模块也已封印。请启用一种挂载方式，然后重新觉醒。</string>

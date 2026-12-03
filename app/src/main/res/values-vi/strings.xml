@@ -544,7 +544,12 @@
     <string name="settings_launcher_icon_summary">Hiển thị biểu tượng APatch trên màn hình chính thay cho biểu tượng Aster</string>
     <string name="settings_launcher_icon_app_colors">Theo màu của ứng dụng</string>
     <string name="settings_launcher_icon_app_colors_summary">Tô biểu tượng bằng màu chủ đề của ứng dụng thay vì bảng màu hệ thống</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Bật tính năng gắn kết mô-đun tích hợp thay cho mô-đun meta. Thay đổi có hiệu lực sau khi khởi động lại.</string>
     <string name="module_mount_unavailable">Tính năng gắn kết không khả dụng. Hãy bật Magic mount hoặc cài một mô-đun meta gắn kết, rồi khởi động lại.</string>
     <string name="module_mount_meta_disabled">Magic mount đang tắt và mô-đun meta bị vô hiệu hoá. Hãy bật một phương thức gắn kết, rồi khởi động lại.</string>

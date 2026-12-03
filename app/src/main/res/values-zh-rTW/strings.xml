@@ -484,7 +484,12 @@
     <string name="theme_spec_2025_unsupported">該配色方案沒有 2025 版本，按 2021 處理。</string>
     <string name="navigation_show_entry">顯示%1$s入口</string>
     <string name="navigation_show_entry_summary">在導覽與左右滑動中顯示；首頁和設定始終保留</string>
-    <string name="settings_magic_mount">Magic mount</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">啟用內建模組掛載，取代元模組掛載。變更後需重新啟動生效。</string>
     <string name="module_mount_unavailable">掛載方式無法使用。請開啟 Magic mount 或安裝掛載元模組，然後重新啟動。</string>
     <string name="module_mount_meta_disabled">Magic mount 已關閉，元模組也已停用。請啟用一種掛載方式，然後重新啟動。</string>

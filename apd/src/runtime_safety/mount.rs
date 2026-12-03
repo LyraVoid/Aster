@@ -189,9 +189,9 @@ fn identity(path: &str) -> Result<Identity> {
         size: meta.len(),
     })
 }
-/// Partitions that Magic mount can hoist out of a module's `system/` directory.
+/// Partitions that Folk Mount can hoist out of a module's `system/` directory.
 /// Used both to accept the resulting target and to list the candidates that a
-/// module file may be visible at (`magic_mount::collect_module_files`).
+/// module file may be visible at (`folk_mount_plan::collect_module_files`).
 const HOISTED_PARTITIONS: &[&str] = &["vendor", "system_ext", "product", "odm", "oem"];
 
 /// Resource trees that may be revealed again: presentation data, not code,
@@ -218,7 +218,7 @@ fn resource(target: &str) -> bool {
         // `/system/<tree>/<file...>`
         ["system", tree, _, ..] if RESOURCE_TREES.contains(tree) => true,
         // `/system/<partition>/<tree>/<file...>`: the pre-hoist layout is still a
-        // valid target when Magic mount leaves the partition inside `/system`.
+        // valid target when Folk Mount leaves the partition inside `/system`.
         ["system", partition, tree, _, ..] => {
             HOISTED_PARTITIONS.contains(partition) && RESOURCE_TREES.contains(tree)
         }
@@ -230,8 +230,8 @@ fn resource(target: &str) -> bool {
     }
 }
 
-/// Partitions Magic mount hoists out of a module's `system/` directory when the
-/// matching root-level partition exists (`magic_mount::collect_module_files`).
+/// Partitions Folk Mount hoists out of a module's `system/` directory when the
+/// matching root-level partition exists (`folk_mount_plan::collect_module_files`).
 /// Both the hoisted and the non-hoisted target are tried and verified by
 /// identity, so the layout on the device decides, not an assumption.
 const MODULE_ROOT: &str = "/data/adb/modules/";
@@ -261,7 +261,7 @@ fn module_ids() -> Result<Vec<String>> {
     Ok(found)
 }
 
-/// Where a module file below `<module>/system/` can be visible. Magic mount maps
+/// Where a module file below `<module>/system/` can be visible. Folk Mount maps
 /// a module's `system/` onto `/system`, then hoists the built-in partitions.
 fn targets_for_module_file(module: &str, file: &str) -> Result<Vec<String>> {
     let prefix = format!("{MODULE_ROOT}{module}/system/");
@@ -284,7 +284,7 @@ fn targets_for_module_file(module: &str, file: &str) -> Result<Vec<String>> {
     Ok(targets)
 }
 
-/// Where an absolute target is stored inside a module. Magic mount maps
+/// Where an absolute target is stored inside a module. Folk Mount maps
 /// `<module>/system/<rest>` onto `/system/<rest>` and hoists a partition that
 /// lives directly under `/system`, so `/system/media/x` comes from
 /// `<module>/system/media/x` and `/product/fonts/x` from
@@ -332,7 +332,7 @@ pub struct Resolved {
 }
 
 fn resolve_module_input(module: &str, sub: &str) -> Result<Resolved> {
-    // Accept both the on-disk form used by Magic mount (`system/...`) and the
+    // Accept both the on-disk form used by Folk Mount (`system/...`) and the
     // older target-relative form (`media/...`, `product/fonts/...`).
     let mut candidates = Vec::new();
     if sub.starts_with("system/") {
@@ -1126,7 +1126,7 @@ mod tests {
             mount(Some(&source), &target, libc::MS_BIND).unwrap();
             if shared_root {
                 // A shadow mount is made private right after it is created (as
-                // `magic_mount` does), so only the parent stays shared here.
+                // `folk_mount` does), so only the parent stays shared here.
                 mount(None, &target, libc::MS_PRIVATE).unwrap();
                 let all = entries().unwrap();
                 let parent = all

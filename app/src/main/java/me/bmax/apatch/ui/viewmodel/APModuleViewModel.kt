@@ -25,7 +25,7 @@ import me.bmax.apatch.ui.module.probeZygiskConsumerIds
 import me.bmax.apatch.util.HanziToPinyin
 import me.bmax.apatch.util.hasMagisk
 import me.bmax.apatch.util.listModules
-import me.bmax.apatch.util.magicMountChanges
+import me.bmax.apatch.util.folkMountChanges
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Collator
@@ -47,7 +47,7 @@ class APModuleViewModel : ViewModel() {
         // Main pages can remain composed behind Settings. Refresh the banner as soon as
         // the mount switch succeeds, without waiting for another module/network refresh.
         viewModelScope.launch(Dispatchers.IO) {
-            magicMountChanges.collect { refreshMountWarning() }
+            folkMountChanges.collect { refreshMountWarning() }
         }
     }
 

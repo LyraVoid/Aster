@@ -544,7 +544,12 @@
     <string name="settings_launcher_icon_summary">Masaüstünde Aster simgesi yerine APatch simgesini göster</string>
     <string name="settings_launcher_icon_app_colors">Uygulamanın renklerini izle</string>
     <string name="settings_launcher_icon_app_colors_summary">Simgeyi sistem paleti yerine uygulamanın tema rengiyle boya</string>
-    <string name="settings_magic_mount">Sihirli bağlama</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">Metamodül yerine yerleşik modül bağlamayı etkinleştir. Değişiklikler yeniden başlatmadan sonra uygulanır.</string>
     <string name="module_mount_unavailable">Bağlama kullanılamıyor. Sihirli bağlamayı etkinleştirin veya bir bağlama metamodülü kurun, ardından yeniden başlatın.</string>
     <string name="module_mount_meta_disabled">Sihirli bağlama kapalı ve metamodül devre dışı. Bir bağlama yöntemi etkinleştirin, ardından yeniden başlatın.</string>

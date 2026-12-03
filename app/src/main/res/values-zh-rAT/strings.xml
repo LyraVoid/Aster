@@ -524,7 +524,12 @@
     <string name="settings_launcher_icon_summary">以 APatch 圣徽显于桌面，替代 Aster 圣徽</string>
     <string name="settings_launcher_icon_app_colors">追随本器配色</string>
     <string name="settings_launcher_icon_app_colors_summary">圣徽沿用本器当前圣题配色，而非天界动态取色</string>
-    <string name="settings_magic_mount">Magic mount（圣光挂载）</string>
+    <string name="settings_magic_mount">Folk Mount</string>
+    <string name="settings_folk_mount_mode_auto">Automatic</string>
+    <string name="settings_folk_mount_mode_builtin">Built-in</string>
+    <string name="settings_folk_mount_mode_metamodule">Metamodule only</string>
+    <string name="settings_folk_mount_mode_off">Off</string>
+    <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_magic_mount_summary">启用内置的圣光阵挂载，替代元圣光阵挂载。更改后需重启方生效。</string>
     <string name="module_mount_unavailable">挂载之法不可用。请开启 Magic mount 或迎请挂载元圣光阵，而后重启。</string>
     <string name="module_mount_meta_disabled">Magic mount 已关闭，元圣光阵亦已封印。请启用一种挂载之法，而后重启。</string>

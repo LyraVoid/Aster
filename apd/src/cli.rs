@@ -88,6 +88,24 @@ enum Commands {
 
     /// MagiskPolicy - SELinux Policy Patch Tool
     Sepolicy(crate::sepolicy::Args),
+
+    /// Manage built-in module mounting (Folk Mount)
+    FolkMount {
+        #[command(subcommand)]
+        command: FolkMountCmd,
+    },
+}
+
+#[derive(clap::Subcommand, Debug)]
+enum FolkMountCmd {
+    /// Print the configured mode and what this boot mounted
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+
+    /// Set mount mode: auto | builtin | metamodule | off
+    SetMode { mode: String },
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -383,6 +401,11 @@ pub fn run() -> Result<()> {
         }
 
         Commands::Sepolicy(sepolicy_args) => crate::sepolicy::execute(&sepolicy_args),
+
+        Commands::FolkMount { command } => match command {
+            FolkMountCmd::Status { json } => crate::folk_mount::print_status(json),
+            FolkMountCmd::SetMode { mode } => crate::folk_mount::set_mode(&mode),
+        },
     };
 
     if let Err(e) = &result {
