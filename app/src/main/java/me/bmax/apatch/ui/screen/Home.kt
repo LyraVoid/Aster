@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -179,18 +180,21 @@ import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.icon.extended.Photos
+import top.yukonga.miuix.kmp.icon.extended.Remove
 import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.extended.Reset
 import top.yukonga.miuix.kmp.icon.extended.Unlock
 import top.yukonga.miuix.kmp.icon.extended.Update
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import top.yukonga.miuix.kmp.window.WindowDialog
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
@@ -3084,52 +3088,98 @@ private fun UninstallDialog(
     val hasRoot = state.capability.rootAccess == RootAccessProbeState.AVAILABLE
     val canRemoveAndroidPatch = hasRoot && state.capability.androidPatch == RootLayerState.AVAILABLE
     val canUninstallAll = hasRoot && state.capability.kernelPatch.isUsable()
-    OverlayDialog(
-        show = show,
-        title = stringResource(R.string.home_dialog_uninstall_title),
-        summary = stringResource(R.string.home_dialog_uninstall_message),
-        onDismissRequest = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = onRemoveAndroidPatch,
-                enabled = canRemoveAndroidPatch,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.home_dialog_uninstall_ap_only))
-            }
-            if (!canRemoveAndroidPatch || !canUninstallAll) {
-                Text(
-                    text = stringResource(
-                        if (!hasRoot) R.string.home_root_access_missing_summary
-                        else R.string.home_uninstall_unavailable,
-                    ),
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
-            }
-            Button(
-                onClick = onUninstallAll,
-                enabled = canUninstallAll,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    color = MiuixTheme.colorScheme.error,
-                    contentColor = MiuixTheme.colorScheme.onError,
+
+    // An option that cannot run is left out rather than shown greyed: the two rows are the whole
+    // of the choice, and one that does nothing says less than its absence does.
+    val options = buildList {
+        if (canRemoveAndroidPatch) {
+            add(
+                UninstallOption(
+                    icon = MiuixIcons.Remove,
+                    title = R.string.home_dialog_uninstall_ap_only,
+                    onClick = onRemoveAndroidPatch,
                 ),
-            ) {
-                Text(stringResource(R.string.home_dialog_uninstall_all))
-            }
-            TextButton(
-                text = stringResource(android.R.string.cancel),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (canUninstallAll) {
+            add(
+                UninstallOption(
+                    icon = MiuixIcons.Delete,
+                    title = R.string.home_dialog_uninstall_all,
+                    onClick = onUninstallAll,
+                ),
             )
         }
     }
+
+    WindowDialog(
+        show = show,
+        insideMargin = DpSize(0.dp, 0.dp),
+        onDismissRequest = onDismiss,
+        content = {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 24.dp, bottom = 12.dp),
+                text = stringResource(R.string.home_dialog_uninstall_title),
+                fontSize = MiuixTheme.textStyles.title4.fontSize,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                color = MiuixTheme.colorScheme.onSurface,
+            )
+
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                if (options.isNotEmpty()) {
+                    Card {
+                        Column {
+                            options.forEach { option ->
+                                ArrowPreference(
+                                    title = stringResource(option.title),
+                                    onClick = option.onClick,
+                                    startAction = {
+                                        Icon(
+                                            imageVector = option.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.padding(end = 12.dp),
+                                            tint = MiuixTheme.colorScheme.primary,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                    text = stringResource(
+                        when {
+                            !hasRoot -> R.string.home_root_access_missing_summary
+                            options.isEmpty() -> R.string.home_uninstall_unavailable
+                            else -> R.string.home_dialog_uninstall_message
+                        },
+                    ),
+                    fontSize = 13.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+
+                TextButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 24.dp),
+                    text = stringResource(android.R.string.cancel),
+                    onClick = onDismiss,
+                )
+            }
+        },
+    )
 }
+
+private class UninstallOption(
+    val icon: ImageVector,
+    @StringRes val title: Int,
+    val onClick: () -> Unit,
+)
 
 @Composable
 private fun RebootConfirmationDialog(
