@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,10 +37,10 @@ import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestina
 import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RepoModuleDetailScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.MissingLayerNotice
+import me.bmax.apatch.ui.install.rememberModuleDownload
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
 import me.bmax.apatch.ui.repo.ModuleRepoPreferences
 import me.bmax.apatch.ui.repo.ModuleSource
@@ -51,8 +50,6 @@ import me.bmax.apatch.ui.repo.isSafeRepositoryUrl
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.viewmodel.OnlineModuleViewModel
 import me.bmax.apatch.ui.viewmodel.RepoModuleViewModel
-import me.bmax.apatch.util.DownloadListener
-import me.bmax.apatch.util.download
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -112,8 +109,8 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, moduleType: MODULE_TYPE
     val context = LocalContext.current
     // Resource lookups go through the configuration-aware provider, not the raw context.
     val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
     val installConfirm = rememberModuleInstallConfirm()
+    val moduleDownload = rememberModuleDownload()
     val listState = rememberLazyListState()
     val installSuccessToastText = stringResource(R.string.kpm_install_toast_succ)
     val installFailedToastText = stringResource(R.string.kpm_load_toast_failed)
@@ -160,9 +157,16 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, moduleType: MODULE_TYPE
     }
 
     fun startDownload(url: String, fileName: String, description: String) {
-        if (url.isBlank()) return
-        Toast.makeText(context, description, Toast.LENGTH_SHORT).show()
-        download(context, url, fileName, description, mimeType = packageMimeType)
+        moduleDownload.start(url, fileName, description, packageMimeType) { uri ->
+            if (!installConfirm.ask(uri)) return@start
+            if (kernelModules) {
+                val result = kpmInstallMutex.withLock { installKpm(uri) }
+                val message = if (result == 0) installSuccessToastText else "$installFailedToastText: $result"
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            } else {
+                navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+            }
+        }
     }
 
     Scaffold(
@@ -290,27 +294,6 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, moduleType: MODULE_TYPE
                         }
                     },
                 )
-            }
-        }
-    }
-
-    DownloadListener(context) { uri ->
-        if (!kernelModules) {
-            scope.launch {
-                if (installConfirm.ask(uri)) {
-                    navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
-                }
-            }
-        } else {
-            scope.launch {
-                if (!installConfirm.ask(uri)) return@launch
-                val result = kpmInstallMutex.withLock { installKpm(uri) }
-                val message = if (result == 0) {
-                    installSuccessToastText
-                } else {
-                    "$installFailedToastText: $result"
-                }
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
         }
     }

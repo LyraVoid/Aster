@@ -1,6 +1,5 @@
 package me.bmax.apatch.ui.screen
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -29,16 +26,14 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import kotlinx.coroutines.launch
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.install.rememberModuleDownload
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
 import me.bmax.apatch.ui.repo.ModuleRepoPreferences
 import me.bmax.apatch.ui.repo.RepoModule
 import me.bmax.apatch.ui.repo.RepoVersion
 import me.bmax.apatch.ui.repo.formatReleaseDate
 import me.bmax.apatch.ui.viewmodel.RepoModuleViewModel
-import me.bmax.apatch.util.DownloadListener
-import me.bmax.apatch.util.download
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -70,12 +65,11 @@ fun RepoModuleDetailScreen(
     moduleId: String,
 ) {
     val viewModel = viewModel<RepoModuleViewModel>()
-    val context = LocalContext.current
     // Resource lookups go through the configuration-aware provider, not the raw context.
     val resources = LocalResources.current
     val uriHandler = LocalUriHandler.current
-    val installScope = rememberCoroutineScope()
     val installConfirm = rememberModuleInstallConfirm()
+    val moduleDownload = rememberModuleDownload()
     // Repository modules come from the manager module store, which is the one with a cluster.
     val repositoryUrl = ModuleRepoPreferences.repositoryUrl(forKernelModules = false)
     val module = viewModel.selectedModule
@@ -89,9 +83,9 @@ fun RepoModuleDetailScreen(
     }
 
     fun startDownload(url: String, fileName: String, description: String) {
-        if (url.isBlank()) return
-        Toast.makeText(context, description, Toast.LENGTH_SHORT).show()
-        download(context, url, fileName, description)
+        moduleDownload.start(url, fileName, description) { uri ->
+            if (installConfirm.ask(uri)) navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+        }
     }
 
     Scaffold(
@@ -160,13 +154,6 @@ fun RepoModuleDetailScreen(
         }
     }
 
-    DownloadListener(context) { uri ->
-        installScope.launch {
-            if (installConfirm.ask(uri)) {
-                navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
-            }
-        }
-    }
 }
 
 @Composable

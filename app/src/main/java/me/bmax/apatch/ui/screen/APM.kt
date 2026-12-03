@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.util.Patterns
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -72,6 +71,7 @@ import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.MissingLayerNotice
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.component.rememberWindowConfirmDialog
+import me.bmax.apatch.ui.install.rememberModuleDownload
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
 import me.bmax.apatch.ui.module.APModuleContentState
 import me.bmax.apatch.ui.module.ModuleMountWarning
@@ -86,9 +86,7 @@ import me.bmax.apatch.ui.theme.miuixBackdropLayer
 import me.bmax.apatch.ui.theme.miuixBarColor
 import me.bmax.apatch.ui.theme.miuixBlur
 import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
-import me.bmax.apatch.util.DownloadListener
 import me.bmax.apatch.util.ModuleShortcut
-import me.bmax.apatch.util.download
 import me.bmax.apatch.util.isJailbreakMode
 import me.bmax.apatch.util.reboot
 import me.bmax.apatch.util.toggleModule
@@ -398,7 +396,7 @@ private fun APModuleList(
     val updateText = stringResource(R.string.apm_update)
     val changelogText = stringResource(R.string.apm_changelog)
     val downloadingText = stringResource(R.string.apm_downloading)
-    val startDownloadingText = stringResource(R.string.apm_start_downloading)
+    val moduleDownload = rememberModuleDownload()
     val moduleMountWarningText = when (viewModel.moduleMountWarning) {
         ModuleMountWarning.NOT_INSTALLED -> stringResource(R.string.module_mount_unavailable)
         ModuleMountWarning.PENDING_REMOVAL -> stringResource(R.string.module_mount_meta_removing)
@@ -449,28 +447,8 @@ private fun APModuleList(
             }
         }
 
-        withContext(Dispatchers.Main) {
-            Toast.makeText(
-                context,
-                startDownloadingText.format(module.name),
-                Toast.LENGTH_SHORT,
-            ).show()
-        }
-
-        val downloading = downloadingText.format(module.name)
-        withContext(Dispatchers.IO) {
-            download(
-                context,
-                downloadUrl,
-                fileName,
-                downloading,
-                onDownloaded = onInstallModule,
-                onDownloading = {
-                    launch(Dispatchers.Main) {
-                        Toast.makeText(context, downloading, Toast.LENGTH_SHORT).show()
-                    }
-                },
-            )
+        moduleDownload.start(downloadUrl, fileName, downloadingText.format(module.name)) { uri ->
+            onInstallModule(uri)
         }
     }
 
@@ -719,6 +697,5 @@ private fun APModuleList(
             }
         }
 
-        DownloadListener(context, onInstallModule)
     }
 }

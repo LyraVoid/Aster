@@ -2,71 +2,70 @@ package me.bmax.apatch.util
 
 import android.annotation.SuppressLint
 import android.app.DownloadManager
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.database.Cursor
 import android.net.Uri
 import android.os.Environment
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import me.bmax.apatch.apApp
-import androidx.core.content.ContextCompat
 import org.json.JSONObject
-import java.io.File
 
 @SuppressLint("Range")
-fun download(
+internal suspend fun downloadModule(
     context: Context,
     url: String,
     fileName: String,
     description: String,
-    onDownloaded: (Uri) -> Unit = {},
-    onDownloading: () -> Unit = {},
-    mimeType: String = "application/zip",
-) {
-    val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-    val query = DownloadManager.Query()
-
-    query.setFilterByStatus(DownloadManager.STATUS_RUNNING or DownloadManager.STATUS_PAUSED or DownloadManager.STATUS_PENDING)
-    downloadManager.query(query)?.use { cursor ->
-        while (cursor.moveToNext()) {
-            val id = cursor.getLong(cursor.getColumnIndex(DownloadManager.COLUMN_ID))
-            val uri = cursor.getString(cursor.getColumnIndex(DownloadManager.COLUMN_URI))
-            val status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS))
-            val columnTitle = cursor.getString(cursor.getColumnIndex(DownloadManager.COLUMN_TITLE))
-            if (url == uri || fileName == columnTitle) {
-                if (status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PENDING) {
-                    onDownloading()
-                    return
-                } else if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    downloadManager.readableUri(cursor, id)?.let(onDownloaded)
-                    return
-                }
-            }
-        }
-    }
-
+    mimeType: String,
+    onProgress: (Float?) -> Unit,
+): Uri = withContext(Dispatchers.IO) {
+    val manager = context.getSystemService(DownloadManager::class.java)
+    val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+        .replace(Regex("[\\p{Cntrl}]"), "_").take(180).takeUnless { it.isBlank() || it == "." || it == ".." }
+        ?: "module"
     val request = DownloadManager.Request(url.toUri())
         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-        .setMimeType(mimeType).setTitle(fileName).setDescription(description)
-
+        .setMimeType(mimeType).setTitle(safeName).setDescription(description)
     try {
-        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
     } catch (_: SecurityException) {
-        val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-        if (dir != null) {
-            request.setDestinationUri(Uri.fromFile(File(dir, fileName)))
-        } else {
-            request.setDestinationInExternalFilesDir(
-                context, Environment.DIRECTORY_DOWNLOADS, fileName
-            )
-        }
+        request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, safeName)
     }
 
-    downloadManager.enqueue(request)
+    val id = manager.enqueue(request)
+    var complete = false
+    try {
+        while (true) {
+            val cursor = manager.query(DownloadManager.Query().setFilterById(id)) ?: error("Download status unavailable")
+            val uri = cursor.use {
+                check(cursor.moveToFirst()) { "Download no longer exists" }
+                when (cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
+                    DownloadManager.STATUS_FAILED -> error("Download failed: ${cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))}")
+                    DownloadManager.STATUS_SUCCESSFUL -> manager.readableUri(cursor, id) ?: error("Downloaded file is unavailable")
+                    else -> {
+                        val total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                        val bytes = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                        onProgress(if (total > 0) (bytes.toFloat() / total).coerceIn(0f, 1f) else null)
+                        null
+                    }
+                }
+            }
+            if (uri != null) {
+                currentCoroutineContext().ensureActive()
+                complete = true
+                return@withContext uri
+            }
+            delay(250)
+        }
+        error("Unreachable")
+    } finally {
+        if (!complete) manager.remove(id)
+    }
 }
 
 /**
@@ -136,41 +135,3 @@ fun checkNewVersion(): LatestVersionInfo {
 private fun DownloadManager.readableUri(cursor: Cursor, id: Long): Uri? =
     getUriForDownloadedFile(id)
         ?: cursor.getString(cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI))?.toUri()
-
-@Composable
-fun DownloadListener(context: Context, onDownloaded: (Uri) -> Unit) {
-    DisposableEffect(context) {
-        val receiver = object : BroadcastReceiver() {
-            @SuppressLint("Range")
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == DownloadManager.ACTION_DOWNLOAD_COMPLETE) {
-                    val id = intent.getLongExtra(
-                        DownloadManager.EXTRA_DOWNLOAD_ID, -1
-                    )
-                    val downloadManager = context?.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-                    val query = DownloadManager.Query().setFilterById(id)
-
-                    downloadManager?.query(query)?.use { cursor ->
-                        if (cursor.moveToFirst()) {
-                            val status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS))
-                            if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                                val id = cursor.getLong(cursor.getColumnIndex(DownloadManager.COLUMN_ID))
-                                downloadManager.readableUri(cursor, id)?.let { onDownloaded(it) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        val intentFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        ContextCompat.registerReceiver(
-            context,
-            receiver,
-            intentFilter,
-            ContextCompat.RECEIVER_EXPORTED
-        )
-        onDispose {
-            context.unregisterReceiver(receiver)
-        }
-    }
-}

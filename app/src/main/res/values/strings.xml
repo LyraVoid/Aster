@@ -561,6 +561,7 @@
     <string name="online_module_default_repo_summary">Bundled with the manager</string>
     <string name="online_module_load_error">Could not read the module list</string>
     <string name="online_module_download">Download</string>
+    <string name="module_download_failed">Could not download the module</string>
     <string name="online_module_download_start">Downloading %1$s</string>
     <string name="online_module_download_install">Download and install</string>
 

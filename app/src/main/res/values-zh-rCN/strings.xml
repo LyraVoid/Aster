@@ -493,6 +493,7 @@
     <string name="online_module_default_repo_summary">随管理器内置</string>
     <string name="online_module_load_error">无法读取模块列表</string>
     <string name="online_module_download">下载</string>
+    <string name="module_download_failed">模块下载失败</string>
     <string name="online_module_download_start">正在下载 %1$s</string>
     <string name="online_module_download_install">下载并安装</string>
 
