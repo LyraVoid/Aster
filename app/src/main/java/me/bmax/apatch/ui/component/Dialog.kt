@@ -14,12 +14,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +72,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.window.WindowDialog
 import kotlin.coroutines.resume
 
 private const val TAG = "DialogComponent"
@@ -354,7 +361,10 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
 @Composable
 private fun rememberConfirmDialog(
     visuals: ConfirmDialogVisuals,
-    callback: ConfirmCallback
+    callback: ConfirmCallback,
+    render: @Composable (ConfirmDialogVisuals, () -> Unit, () -> Unit) -> Unit = { state, confirm, dismiss ->
+        ConfirmDialog(state, confirm, dismiss)
+    },
 ): ConfirmDialogHandle {
     val visible = rememberSaveable {
         mutableStateOf(false)
@@ -372,10 +382,10 @@ private fun rememberConfirmDialog(
     )
 
     if (visible.value) {
-        ConfirmDialog(
+        render(
             handle.visuals,
-            confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
-            dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } }
+            { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
+            { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
         )
     }
 
@@ -405,6 +415,56 @@ fun rememberConfirmDialog(
 @Composable
 fun rememberConfirmDialog(callback: ConfirmCallback): ConfirmDialogHandle {
     return rememberConfirmDialog(ConfirmDialogVisualsImpl.Empty, callback)
+}
+
+@Composable
+internal fun rememberWindowConfirmDialog(): ConfirmDialogHandle {
+    return rememberConfirmDialog(ConfirmDialogVisualsImpl.Empty, rememberConfirmCallback(null, null)) { visuals, confirm, dismiss ->
+        WindowDialog(
+            show = true,
+            title = visuals.title,
+            modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
+            onDismissRequest = dismiss,
+        ) {
+            Layout(
+                content = {
+                    Box(Modifier.verticalScroll(rememberScrollState())) {
+                        if (visuals.isMarkdown) {
+                            MarkdownContent(content = visuals.content)
+                        } else {
+                            Text(text = visuals.content, style = MiuixTheme.textStyles.body2)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        TextButton(
+                            text = visuals.dismiss ?: stringResource(android.R.string.cancel),
+                            onClick = dismiss,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            text = visuals.confirm ?: stringResource(android.R.string.ok),
+                            onClick = confirm,
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                        )
+                    }
+                },
+            ) { measurables, constraints ->
+                val buttons = measurables[1].measure(constraints)
+                val body = measurables[0].measure(constraints.copy(
+                    minHeight = 0,
+                    maxHeight = (constraints.maxHeight - buttons.height).coerceAtLeast(0),
+                ))
+                layout(constraints.maxWidth, body.height + buttons.height) {
+                    body.placeRelative(0, 0)
+                    buttons.placeRelative(0, body.height)
+                }
+            }
+        }
+    }
 }
 
 @Composable

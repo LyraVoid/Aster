@@ -57,7 +57,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Play
 import top.yukonga.miuix.kmp.icon.extended.Undo
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -100,7 +100,7 @@ internal fun ModuleShortcutDialog(
         if (uri != null) iconUri = uri.toString()
     }
 
-    OverlayDialog(
+    WindowDialog(
         show = true,
         title = stringResource(R.string.apm_shortcut_title),
         summary = module.name,

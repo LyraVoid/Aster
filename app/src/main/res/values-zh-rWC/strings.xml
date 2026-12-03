@@ -148,6 +148,7 @@
     <string name="settings_font_reset_done">已复归本命仙字</string>
     <string name="apm_remove">祛符出体</string>
     <string name="apm_undo">悔棋复位</string>
+    <string name="apm_uninstall">归为凡常</string>
     <string name="apm_uninstall_confirm">确欲废去“%s”仙符乎？</string>
     <string name="metamodule_uninstall_confirm">"道友确欲废去元仙符 %s 乎？此举将牵动诸般仙符，元仙符所供之法（如洞天挂载）亦将失灵。  "</string>
     <string name="apm_version">符篆篇次</string>

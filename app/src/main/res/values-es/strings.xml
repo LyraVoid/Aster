@@ -200,6 +200,7 @@
     <string name="apm_module_undo_uninstall_failed">No se pudo deshacer la desinstalación: %s</string>
     <string name="apm_module_undo_uninstall_success">Se canceló correctamente la desinstalación de %s</string>
     <string name="apm_undo">Deshacer</string>
+    <string name="apm_uninstall">Desinstalar</string>
     <string name="back">Atrás</string>
     <string name="learn_more">Más información</string>
     <string name="metamodule_uninstall_confirm">&quot;¿Seguro que quieres desinstalar el módulo %s? Esta acción afectará a todos los módulos, y ciertas funciones proporcionadas por el metamódulo (como el montaje) dejarán de funcionar.  &quot;</string>

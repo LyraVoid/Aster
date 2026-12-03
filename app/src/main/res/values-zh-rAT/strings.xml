@@ -148,6 +148,7 @@
     <string name="settings_font_reset_done">已归元为默认字体</string>
     <string name="apm_remove">卸载圣光阵</string>
     <string name="apm_undo">撤销此举</string>
+    <string name="apm_uninstall">卸载（解除祝福）</string>
     <string name="apm_uninstall_confirm">确定要卸载“%s”圣光阵吗？</string>
     <string name="metamodule_uninstall_confirm">"您确定要卸载圣光阵 %s 吗？此术将波及所有圣光阵，元圣光阵所赐的某些神力（诸如挂载）将不再运转。  "</string>
     <string name="apm_version">神恩等级</string>

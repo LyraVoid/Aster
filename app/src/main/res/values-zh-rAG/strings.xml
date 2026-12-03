@@ -148,6 +148,7 @@
     <string name="settings_font_reset_done">已经换回默认字体啦喵</string>
     <string name="apm_remove">卸载喵</string>
     <string name="apm_undo">撤销喵</string>
+    <string name="apm_uninstall">卸载喵</string>
     <string name="apm_uninstall_confirm">确定要把“%s”模块卸载掉喵？</string>
     <string name="metamodule_uninstall_confirm">"您确定要把模块 %s 卸载掉喵？这个操作会影响到所有模块，元模块提供的某些功能（比如挂载）之后就不会再工作了喵。  "</string>
     <string name="apm_version">版本喵</string>

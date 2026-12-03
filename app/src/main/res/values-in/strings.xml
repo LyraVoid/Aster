@@ -200,6 +200,7 @@
     <string name="apm_module_undo_uninstall_failed">Gagal membatalkan penghapusan: %s</string>
     <string name="apm_module_undo_uninstall_success">Berhasil membatalkan penghapusan %s</string>
     <string name="apm_undo">Urungkan</string>
+    <string name="apm_uninstall">Hapus</string>
     <string name="back">Kembali</string>
     <string name="learn_more">Pelajari lebih lanjut</string>
     <string name="metamodule_uninstall_confirm">"Apakah Anda yakin ingin menghapus modul %s? Tindakan ini akan memengaruhi semua modul, dan beberapa fitur yang disediakan oleh modul meta (seperti mounting) tidak akan berfungsi lagi.  "</string>

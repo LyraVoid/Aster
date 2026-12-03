@@ -202,6 +202,7 @@
     <string name="apm_module_undo_uninstall_failed">Không thể hủy gỡ cài đặt: %s</string>
     <string name="apm_module_undo_uninstall_success">Đã hủy gỡ cài đặt %s thành công</string>
     <string name="apm_undo">Hoàn tác</string>
+    <string name="apm_uninstall">Gỡ cài đặt</string>
     <string name="back">Quay lại</string>
     <string name="learn_more">Tìm hiểu thêm</string>
     <string name="metamodule_uninstall_confirm">"Bạn có chắc chắn muốn gỡ cài đặt mô-đun %s không? Hành động này sẽ ảnh hưởng đến tất cả các mô-đun và một số tính năng do mô-đun meta cung cấp (như mount) sẽ không còn hoạt động.  "</string>

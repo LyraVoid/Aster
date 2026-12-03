@@ -148,6 +148,7 @@
     <string name="settings_font_reset_done">已经换回默认字体</string>
     <string name="apm_remove">扔掉</string>
     <string name="apm_undo">捡回来！</string>
+    <string name="apm_uninstall">拆除</string>
     <string name="apm_uninstall_confirm">确认要把「%s」模组扔掉吗？</string>
     <string name="metamodule_uninstall_confirm">确定要卸载模组 %s 吗？这一步会影响所有模组，元模组提供的挂载之类的功能将不再工作。</string>
     <string name="apm_version">版本号</string>

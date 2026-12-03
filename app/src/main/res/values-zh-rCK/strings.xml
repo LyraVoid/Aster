@@ -148,6 +148,7 @@
     <string name="settings_font_reset_done">已换回店家字帖</string>
     <string name="apm_remove">撤菜</string>
     <string name="apm_undo">反悔收回</string>
+    <string name="apm_uninstall">撤菜</string>
     <string name="apm_uninstall_confirm">确定把「%s」这道招牌菜撤下桌？</string>
     <string name="metamodule_uninstall_confirm">要把元招牌菜 %s 撤下桌？这一撤牵连所有招牌菜，元招牌菜提供的挂载等本事也会停摆。</string>
     <string name="apm_version">菜品版本</string>

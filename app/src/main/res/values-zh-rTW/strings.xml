@@ -318,6 +318,7 @@
     <string name="apm_module_undo_uninstall_failed">取消解除安裝失敗：%s</string>
     <string name="apm_module_undo_uninstall_success">已成功取消解除安裝 %s</string>
     <string name="apm_undo">復原</string>
+    <string name="apm_uninstall">解除安裝</string>
     <string name="back">返回</string>
     <string name="learn_more">了解更多</string>
     <string name="metamodule_uninstall_confirm">"您確定要解除安裝模組 %s 嗎？此操作將影響所有模組，而且元模組提供的某些功能（如掛載）將不再運作。  "</string>

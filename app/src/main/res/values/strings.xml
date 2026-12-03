@@ -239,8 +239,11 @@
     <string name="apm_failed_to_enable">Failed to enable module: %s</string>
     <string name="apm_failed_to_disable">Failed to disable module: %s</string>
     <string name="apm_empty">No module installed</string>
+    <string name="apm_loading">Loading…</string>
+    <string name="apm_search_count">%d module(s) found</string>
     <string name="apm_remove">Remove</string>
     <string name="apm_undo">Undo</string>
+    <string name="apm_uninstall">Uninstall</string>
     <string name="apm_install">Install</string>
     <string name="apm_install_confirm_title">Install module</string>
     <string name="apm_install_confirm_content">Install %s?</string>
@@ -658,4 +661,11 @@
     <string name="patch_ota_patching">Patching…</string>
     <string name="patch_ota_extract_action">Start patching</string>
     <string name="patch_ota_done">Patch completed</string>
+    <string name="mode_install_method_select_file_summary">Manually select a boot image file to patch</string>
+    <string name="mode_install_method_direct_install_summary">Patch the current boot partition and install directly</string>
+    <string name="mode_install_method_inactive_slot_summary">Install to the inactive slot after an OTA update</string>
+    <string name="action_start_install">Start</string>
+    <string name="action_select_file">Select File</string>
+    <string name="mode_install_method_ota_url_summary">Extract boot image from an OTA URL and patch directly</string>
+    <string name="action_enter_ota_url">Enter OTA URL</string>
 </resources>

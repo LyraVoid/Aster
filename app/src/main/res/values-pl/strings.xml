@@ -200,6 +200,7 @@
     <string name="apm_module_undo_uninstall_failed">Nie udało się cofnąć odinstalowania: %s</string>
     <string name="apm_module_undo_uninstall_success">Pomyślnie anulowano odinstalowanie modułu %s</string>
     <string name="apm_undo">Cofnij</string>
+    <string name="apm_uninstall">Odinstaluj</string>
     <string name="back">Wstecz</string>
     <string name="learn_more">Dowiedz się więcej</string>
     <string name="metamodule_uninstall_confirm">&quot;Czy na pewno chcesz odinstalować moduł %s? Ta operacja wpłynie na wszystkie moduły, a niektóre funkcje udostępniane przez metamoduł (takie jak montowanie) przestaną działać.  &quot;</string>

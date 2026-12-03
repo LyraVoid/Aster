@@ -206,6 +206,7 @@
     <string name="apm_empty">尚未契约魔法阵</string>
     <string name="apm_remove">移除</string>
     <string name="apm_undo">恢复契约</string>
+    <string name="apm_uninstall">解除契约</string>
     <string name="apm_install">契约</string>
     <string name="apm_install_confirm_title">安装魔法阵</string>
     <string name="apm_install_confirm_content">确定要契约 %s 魔法阵吗？</string>

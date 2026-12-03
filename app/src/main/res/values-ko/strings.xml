@@ -202,6 +202,7 @@
     <string name="apm_module_undo_uninstall_failed">제거 취소에 실패했습니다: %s</string>
     <string name="apm_module_undo_uninstall_success">%s의 제거를 취소했습니다</string>
     <string name="apm_undo">실행 취소</string>
+    <string name="apm_uninstall">제거</string>
     <string name="back">뒤로</string>
     <string name="learn_more">더 알아보기</string>
     <string name="metamodule_uninstall_confirm">&quot;%s 모듈을 제거하시겠습니까? 이 작업은 모든 모듈에 영향을 미치며 메타 모듈에서 제공하는 일부 기능(예: 마운트)이 더 이상 작동하지 않습니다.  &quot;</string>

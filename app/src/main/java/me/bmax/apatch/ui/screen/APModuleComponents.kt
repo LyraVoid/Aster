@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,18 +21,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.IndicatorSwitch
 import me.bmax.apatch.ui.module.ModuleShortcutKind
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
 import top.yukonga.miuix.kmp.basic.Button
@@ -44,6 +44,7 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -51,8 +52,8 @@ import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Download
+import top.yukonga.miuix.kmp.icon.extended.HorizontalSplit
 import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Play
 import top.yukonga.miuix.kmp.icon.extended.Search
 import top.yukonga.miuix.kmp.icon.extended.Undo
@@ -77,10 +78,7 @@ internal fun APModuleCard(
     } else {
         TextDecoration.None
     }
-    // Which shortcut the reader is building, if any. Held here rather than in the list because
-    // only this card knows which of its two buttons was held down.
     var shortcutKind by remember(module.id) { mutableStateOf<ModuleShortcutKind?>(null) }
-    // A module that is on its way out has nothing to keep on the home screen.
     val offersShortcut = !module.remove
 
     shortcutKind?.let { kind ->
@@ -92,157 +90,189 @@ internal fun APModuleCard(
     }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.defaultColors(),
         pressFeedbackType = PressFeedbackType.Sink,
         showIndication = true,
-        onClick = if (module.hasWebUi) onOpen else null,
+        onClick = onOpen.takeIf { module.hasWebUi },
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 14.dp, end = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .alpha(if (module.remove) 0.62f else 1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
+            Column(Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = module.name,
+                    Column(
                         modifier = Modifier.weight(1f),
-                        style = MiuixTheme.textStyles.body1,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textDecoration = decoration,
-                    )
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        ModuleNameRow(module = module, decoration = decoration)
 
-                    if (module.metamodule) {
-                        Spacer(Modifier.width(8.dp))
-                        APModuleBadge(text = "META")
+                        Text(
+                            text = "${stringResource(R.string.apm_version)}: ${module.version}",
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 2.dp),
+                            fontWeight = FontWeight(550),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            textDecoration = decoration,
+                        )
+
+                        Text(
+                            text = "${stringResource(R.string.apm_author)}: ${module.author}",
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(bottom = 1.dp),
+                            fontWeight = FontWeight(550),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            textDecoration = decoration,
+                        )
                     }
+
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = onCheckedChange,
+                        enabled = !module.update && !module.remove,
+                    )
                 }
 
                 Text(
-                    text = "${module.version} · ${module.author}",
-                    style = MiuixTheme.textStyles.footnote1,
+                    text = module.description,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    fontSize = 14.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    maxLines = 1,
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = decoration,
                 )
+                HorizontalDivider(
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.5f),
+                )
 
-                if (module.update || module.remove) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        if (module.update) {
-                            APModuleBadge(
-                                text = stringResource(R.string.apm_update),
-                                containerColor = MiuixTheme.colorScheme.primaryContainer,
-                                contentColor = MiuixTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                        if (module.remove) {
-                            APModuleBadge(
-                                text = stringResource(R.string.apm_remove),
-                                containerColor = MiuixTheme.colorScheme.errorContainer,
-                                contentColor = MiuixTheme.colorScheme.onErrorContainer,
-                            )
-                        }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val hideText = module.hasWebUi && module.hasActionScript
+
+                    if (module.hasActionScript) {
+                        ModuleActionButton(
+                            icon = MiuixIcons.Play,
+                            contentDescription = stringResource(R.string.apm_action),
+                            text = if (hideText) null else stringResource(R.string.apm_action),
+                            showText = !hideText,
+                            enabled = !module.remove && module.enabled,
+                            onClick = onAction,
+                            onLongClick = if (offersShortcut) ({ shortcutKind = ModuleShortcutKind.Action }) else null,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                    }
+
+                    if (module.hasWebUi) {
+                        ModuleActionButton(
+                            icon = MiuixIcons.HorizontalSplit,
+                            contentDescription = stringResource(R.string.apm_webui_open),
+                            text = if (hideText) null else stringResource(R.string.apm_webui_open),
+                            showText = !hideText,
+                            enabled = !module.remove && module.enabled,
+                            onClick = onOpen,
+                            onLongClick = if (offersShortcut) ({ shortcutKind = ModuleShortcutKind.WebUi }) else null,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                    }
+
+                    Spacer(Modifier.weight(1f))
+
+                    if (updateAvailable) {
+                        ModuleActionButton(
+                            icon = MiuixIcons.Download,
+                            contentDescription = stringResource(R.string.apm_update),
+                            text = stringResource(R.string.apm_update),
+                            enabled = !module.remove,
+                            onClick = onUpdate,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                    }
+
+                    if (module.remove) {
+                        ModuleActionButton(
+                            icon = MiuixIcons.Undo,
+                            contentDescription = stringResource(R.string.apm_undo),
+                            text = stringResource(R.string.apm_undo),
+                            onClick = onUndoUninstall,
+                        )
+                    } else {
+                        ModuleActionButton(
+                            icon = MiuixIcons.Delete,
+                            contentDescription = stringResource(R.string.apm_uninstall),
+                            text = stringResource(R.string.apm_uninstall),
+                            onClick = onUninstall,
+                        )
                     }
                 }
             }
-
-            Spacer(Modifier.width(12.dp))
-            IndicatorSwitch(
-                checked = checked,
-                onCheckedChange = if (module.update) null else onCheckedChange,
-                enabled = !module.update,
-            )
+            if (module.update) {
+                ModuleStateIndicator(MiuixIcons.Download)
+            }
         }
+    }
+}
 
-        if (module.description.isNotBlank()) {
+@Composable
+private fun ModuleNameRow(
+    module: APModuleViewModel.ModuleInfo,
+    decoration: TextDecoration,
+) {
+    SubcomposeLayout { constraints ->
+        val tag = if (module.metamodule) {
+            subcompose("meta") {
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = MiuixTheme.colorScheme.tertiaryContainer,
+                ) {
+                    Text(
+                        text = "META",
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        fontSize = 12.sp,
+                        color = MiuixTheme.colorScheme.onTertiaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        } else null
+        val spacing = if (tag == null) 0 else 6.dp.roundToPx()
+        val reserved = (tag?.width ?: 0) + spacing
+        val nameWidth = (constraints.maxWidth - reserved).coerceAtLeast(0)
+        var textLayout: TextLayoutResult? = null
+        val name = subcompose("name") {
             Text(
-                text = module.description,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .alpha(if (module.remove) 0.62f else 1f),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                maxLines = 4,
+                text = module.name,
+                fontSize = 17.sp,
+                fontWeight = FontWeight(550),
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = decoration,
+                onTextLayout = { textLayout = it },
             )
-        }
-
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 12.dp),
-            color = MiuixTheme.colorScheme.dividerLine,
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (updateAvailable) {
-                APModuleIconAction(
-                    icon = MiuixIcons.Download,
-                    contentDescription = stringResource(R.string.apm_update),
-                    containerColor = MiuixTheme.colorScheme.primary,
-                    contentColor = MiuixTheme.colorScheme.onPrimary,
-                    onClick = onUpdate,
-                )
-            }
-
-            if (module.hasActionScript) {
-                APModuleIconAction(
-                    icon = MiuixIcons.Play,
-                    contentDescription = stringResource(R.string.apm_action),
-                    onClick = onAction,
-                    onLongClick = if (offersShortcut) ({ shortcutKind = ModuleShortcutKind.Action }) else null,
-                )
-            }
-
-            if (module.hasWebUi) {
-                APModuleIconAction(
-                    icon = MiuixIcons.Link,
-                    contentDescription = stringResource(R.string.apm_webui_open),
-                    onClick = onOpen,
-                    onLongClick = if (offersShortcut) ({ shortcutKind = ModuleShortcutKind.WebUi }) else null,
-                )
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            if (module.remove) {
-                APModuleIconAction(
-                    icon = MiuixIcons.Undo,
-                    contentDescription = stringResource(R.string.apm_undo),
-                    onClick = onUndoUninstall,
-                )
-            } else {
-                APModuleIconAction(
-                    icon = MiuixIcons.Delete,
-                    contentDescription = stringResource(R.string.apm_remove),
-                    containerColor = MiuixTheme.colorScheme.errorContainer,
-                    contentColor = MiuixTheme.colorScheme.onErrorContainer,
-                    onClick = onUninstall,
-                )
+        }.single().measure(constraints.copy(minWidth = constraints.minWidth.coerceAtMost(nameWidth), maxWidth = nameWidth))
+        val width = (name.width + reserved).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = maxOf(name.height, tag?.height ?: 0)
+        layout(width, height) {
+            name.placeRelative(0, 0)
+            if (tag != null) {
+                val end = textLayout?.let { it.getLineRight(it.lineCount - 1).toInt() } ?: name.width
+                tag.placeRelative((end + spacing).coerceAtMost(width - tag.width), (height - tag.height) / 2)
             }
         }
     }
@@ -332,9 +362,7 @@ internal fun APModuleNoticeCard(
     onDismiss: (() -> Unit)? = null,
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.defaultColors(
             color = MiuixTheme.colorScheme.errorContainer,
             contentColor = MiuixTheme.colorScheme.onErrorContainer,

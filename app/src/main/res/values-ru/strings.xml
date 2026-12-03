@@ -200,6 +200,7 @@
     <string name="apm_module_undo_uninstall_failed">Не удалось отменить удаление: %s</string>
     <string name="apm_module_undo_uninstall_success">Удаление %s успешно отменено</string>
     <string name="apm_undo">Отменить</string>
+    <string name="apm_uninstall">Деинсталлировать</string>
     <string name="back">Назад</string>
     <string name="learn_more">Узнать больше</string>
     <string name="metamodule_uninstall_confirm">"Вы уверены, что хотите удалить модуль %s? Это действие повлияет на все модули, и некоторые функции, предоставляемые метамодулем (например, монтирование), перестанут работать.  "</string>

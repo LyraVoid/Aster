@@ -202,6 +202,7 @@
     <string name="apm_module_undo_uninstall_failed">アンインストールの取り消しに失敗しました: %s</string>
     <string name="apm_module_undo_uninstall_success">%s のアンインストールを取り消しました</string>
     <string name="apm_undo">元に戻す</string>
+    <string name="apm_uninstall">アンインストール</string>
     <string name="back">戻る</string>
     <string name="learn_more">もっと詳しく</string>
     <string name="metamodule_uninstall_confirm">&quot;%s モジュールをアンインストールしますか？この操作はすべてのモジュールに影響し、メタモジュールが提供する一部の機能（マウントなど）は動作しなくなります。  &quot;</string>

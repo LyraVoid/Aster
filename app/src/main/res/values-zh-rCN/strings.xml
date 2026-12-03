@@ -138,6 +138,8 @@
     <string name="su_hide_system_apps">隐藏系统应用</string>
     <string name="apm_failed_to_disable">无法禁用“%s”模块</string>
     <string name="apm_empty">尚未安装模块</string>
+    <string name="apm_loading">正在加载…</string>
+    <string name="apm_search_count">找到 %d 个模块</string>
     <string name="apm_reboot_to_apply">重启生效</string>
     <string name="apm_uninstall_success">%s 已卸载</string>
     <string name="apm_install">安装</string>
@@ -161,6 +163,7 @@
     <string name="settings_font_reset_done">已恢复默认字体</string>
     <string name="apm_remove">卸载</string>
     <string name="apm_undo">撤销</string>
+    <string name="apm_uninstall">卸载</string>
     <string name="apm_uninstall_confirm">确认要卸载“%s”模块吗？</string>
     <string name="metamodule_uninstall_confirm">"您确定要卸载模块 %s 吗？此操作将影响所有模块，并且元模块提供的某些功能（如挂载）将不再工作。  "</string>
     <string name="apm_version">版本</string>
@@ -610,4 +613,11 @@
     <string name="patch_ota_patching">正在修补…</string>
     <string name="patch_ota_extract_action">开始修补</string>
     <string name="patch_ota_done">修补完成</string>
+    <string name="mode_install_method_select_file_summary">手动选择一个 Boot 镜像文件进行修补</string>
+    <string name="mode_install_method_direct_install_summary">直接修补当前系统的 Boot 分区并安装</string>
+    <string name="mode_install_method_inactive_slot_summary">用于系统 OTA 更新后，安装到另一个槽位</string>
+    <string name="action_start_install">开始执行</string>
+    <string name="action_select_file">选择文件</string>
+    <string name="mode_install_method_ota_url_summary">输入在线 OTA 链接直接提取 Boot 镜像并修补</string>
+    <string name="action_enter_ota_url">输入 OTA 链接</string>
 </resources>

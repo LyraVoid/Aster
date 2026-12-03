@@ -10,23 +10,27 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -35,16 +39,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
@@ -62,8 +70,8 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.ui.WebUIActivity
 import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.MissingLayerNotice
-import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
+import me.bmax.apatch.ui.component.rememberWindowConfirmDialog
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
 import me.bmax.apatch.ui.module.APModuleContentState
 import me.bmax.apatch.ui.module.ModuleMountWarning
@@ -73,6 +81,11 @@ import me.bmax.apatch.ui.module.resolveAPModuleContentState
 import me.bmax.apatch.ui.module.shouldScrollToTopAfterModuleLoad
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
+import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.util.DownloadListener
 import me.bmax.apatch.util.ModuleShortcut
 import me.bmax.apatch.util.download
@@ -83,14 +96,15 @@ import me.bmax.apatch.util.ui.LocalSnackbarHost
 import me.bmax.apatch.util.undoRemoveModule
 import me.bmax.apatch.util.uninstallModule
 import okhttp3.Request
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
-import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.SearchBar
@@ -99,13 +113,12 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.extended.Download
 import top.yukonga.miuix.kmp.icon.extended.Sort
-import top.yukonga.miuix.kmp.icon.extended.Store
-import top.yukonga.miuix.kmp.overlay.OverlayListPopup
+import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
@@ -144,10 +157,23 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
     val installScope = rememberCoroutineScope()
     val installConfirm = rememberModuleInstallConfirm()
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
     val moduleListState = rememberLazyListState()
     var lastKnownModuleCount by rememberSaveable { mutableStateOf(-1) }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
-    var showSortPriorityMenu by rememberSaveable { mutableStateOf(false) }
+    var fabVisible by remember { mutableStateOf(true) }
+
+    LaunchedEffect(moduleListState) {
+        var lastIndex = 0
+        var lastOffset = 0
+        snapshotFlow {
+            moduleListState.firstVisibleItemIndex to moduleListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            fabVisible = !(index > lastIndex || (index == lastIndex && offset > lastOffset))
+            lastIndex = index
+            lastOffset = offset
+        }
+    }
 
     LaunchedEffect(viewModel.totalModuleCount) {
         if (
@@ -196,9 +222,6 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
     Scaffold(
         topBar = {
             APModuleTopBar(
-                moduleCount = modules.size,
-                enabledCount = modules.count { it.enabled },
-                isLoadingInitial = viewModel.isRefreshing && modules.isEmpty(),
                 searchText = viewModel.search,
                 searchExpanded = searchExpanded,
                 onSearchTextChange = { viewModel.search = it },
@@ -210,16 +233,20 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 },
                 priorities = viewModel.sortPriorities,
                 onSortPriorityChange = viewModel::setSortPriorities,
-                showSortPriorityMenu = showSortPriorityMenu,
-                onShowSortPriorityMenuChange = { showSortPriorityMenu = it },
                 onOpenStore = { navigator.navigate(OnlineModuleScreenDestination(MODULE_TYPE.APM)) },
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         floatingActionButton = {
-            if (!viewModel.isMagiskPresent) {
+            AnimatedVisibility(
+                visible = !viewModel.isMagiskPresent && fabVisible,
+                enter = scaleIn(initialScale = 0.6f, animationSpec = spring(0.75f, 420f)) + fadeIn(tween(120)),
+                exit = scaleOut(targetScale = 0.9f, animationSpec = tween(180, easing = FastOutSlowInEasing)) +
+                    fadeOut(tween(280, easing = LinearOutSlowInEasing)),
+            ) {
                 FloatingActionButton(
-                    modifier = Modifier.padding(bottom = me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current),
+                    modifier = Modifier.padding(bottom = LocalFloatingNavigationInset.current + 16.dp),
                     onClick = launchZipPicker,
                     containerColor = MiuixTheme.colorScheme.primary,
                 ) {
@@ -236,13 +263,12 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(24.dp),
+                    .padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                APModuleNoticeCard(
-                    message = stringResource(R.string.apm_magisk_conflict),
-                    icon = MiuixIcons.Info,
+                Text(
+                    text = stringResource(R.string.apm_magisk_conflict),
+                    textAlign = TextAlign.Center,
                 )
             }
         } else {
@@ -252,6 +278,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 listState = moduleListState,
                 contentPadding = innerPadding,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 snackBarHost = snackBarHost,
                 onInstallModule = {
                     installScope.launch {
@@ -278,69 +305,45 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
 
 @Composable
 private fun APModuleTopBar(
-    moduleCount: Int,
-    enabledCount: Int,
-    isLoadingInitial: Boolean,
     searchText: String,
     searchExpanded: Boolean,
     onSearchTextChange: (String) -> Unit,
     onSearchExpandedChange: (Boolean) -> Unit,
     priorities: Set<ModuleSortGroup>,
     onSortPriorityChange: (Set<ModuleSortGroup>) -> Unit,
-    showSortPriorityMenu: Boolean,
-    onShowSortPriorityMenuChange: (Boolean) -> Unit,
     onOpenStore: () -> Unit,
     scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
 ) {
     TopAppBar(
+        modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f),
+        color = miuixBarColor(backdrop),
         title = stringResource(R.string.apm),
-        subtitle = if (isLoadingInitial) {
-            ""
-        } else {
-            stringResource(R.string.apm_module_summary, moduleCount, enabledCount)
-        },
         scrollBehavior = scrollBehavior,
         actions = {
             IconButton(onClick = onOpenStore) {
                 Icon(
-                    imageVector = MiuixIcons.Store,
+                    imageVector = MiuixIcons.Download,
+                    tint = MiuixTheme.colorScheme.onSurface,
                     contentDescription = stringResource(R.string.online_module_title),
                 )
             }
-            // The choice belongs to the list, so it opens on the list's own top bar rather than
-            // in a settings page somewhere else.
-            Box {
-                IconButton(onClick = { onShowSortPriorityMenuChange(true) }) {
-                    Icon(
-                        imageVector = MiuixIcons.Sort,
-                        contentDescription = stringResource(R.string.apm_sort_priority),
+            OverlayIconDropdownMenu(
+                entry = DropdownEntry(items = ModuleSortPriorityGroups.map { group ->
+                    DropdownItem(
+                        text = stringResource(group.label),
+                        selected = group in priorities,
+                        onClick = {
+                            onSortPriorityChange(if (group in priorities) priorities - group else priorities + group)
+                        },
                     )
-                }
-                OverlayListPopup(
-                    show = showSortPriorityMenu,
-                    alignment = PopupPositionProvider.Align.BottomEnd,
-                    onDismissRequest = { onShowSortPriorityMenuChange(false) },
-                ) {
-                    ListPopupColumn {
-                        // Nothing above the rows. A heading written in the same shape as the rows
-                        // is read as one of them, and the button that opened this is the whole of
-                        // what it is. What the rows set is a priority, not a filter: a kind left
-                        // unticked does not leave the list, it only stops being lifted above the
-                        // alphabet.
-                        ModuleSortPriorityGroups.forEach { group ->
-                            ModuleSortPriorityMenuItem(
-                                group = group,
-                                selected = group in priorities,
-                                onClick = {
-                                    onSortPriorityChange(
-                                        if (group in priorities) priorities - group
-                                        else priorities + group,
-                                    )
-                                },
-                            )
-                        }
-                    }
-                }
+                }),
+                collapseOnSelection = false,
+            ) {
+                Icon(
+                    imageVector = MiuixIcons.Sort,
+                    contentDescription = stringResource(R.string.apm_sort_priority),
+                )
             }
         },
         bottomContent = {
@@ -354,6 +357,7 @@ private fun APModuleTopBar(
                         onQueryChange = onSearchTextChange,
                         onSearch = { onSearchExpandedChange(false) },
                         expanded = searchExpanded,
+                        label = stringResource(R.string.search_modules),
                         onExpandedChange = onSearchExpandedChange,
                     )
                 },
@@ -366,53 +370,13 @@ private fun APModuleTopBar(
 }
 
 @Composable
-private fun ModuleSortPriorityMenuItem(
-    group: ModuleSortGroup,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val contentColor = if (selected) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MiuixTheme.colorScheme.onSurface
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(group.label),
-                modifier = Modifier.weight(1f),
-                color = contentColor,
-            )
-            if (selected) {
-                Icon(
-                    imageVector = MiuixIcons.Ok,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = contentColor,
-                )
-            }
-        }
-        Text(
-            text = stringResource(group.summary),
-            style = MiuixTheme.textStyles.body2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
-    }
-}
-
-@Composable
 private fun APModuleList(
     viewModel: APModuleViewModel,
     modules: List<APModuleViewModel.ModuleInfo>,
     listState: LazyListState,
     contentPadding: PaddingValues,
     scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
     snackBarHost: SnackbarHostState,
     onInstallModule: (Uri) -> Unit,
     onOpenWebUi: (id: String, name: String) -> Unit,
@@ -450,7 +414,7 @@ private fun APModuleList(
 
     val context = LocalContext.current
     val loadingDialog = rememberLoadingDialog()
-    val confirmDialog = rememberConfirmDialog()
+    val confirmDialog = rememberWindowConfirmDialog()
     var warningDismissed by rememberSaveable(viewModel.moduleMountWarning) { mutableStateOf(false) }
 
     suspend fun onModuleUpdate(
@@ -578,6 +542,9 @@ private fun APModuleList(
         }
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
+
     PullToRefresh(
         modifier = Modifier.fillMaxSize(),
         isRefreshing = viewModel.isRefreshing,
@@ -594,26 +561,28 @@ private fun APModuleList(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             state = listState,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(
-                top = contentPadding.calculateTopPadding() + 8.dp,
-                bottom = contentPadding.calculateBottomPadding() + me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current + 96.dp,
-                start = 4.dp,
-                end = 4.dp,
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding() +
+                    LocalFloatingNavigationInset.current + 16.dp,
+                start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+                end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin,
             ),
         ) {
-            if (moduleMountWarningText != null && !warningDismissed) {
-                item(key = "module-mount-warning") {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
-                    ) {
+            item(key = "module-mount-warning") {
+                AnimatedVisibility(
+                    visible = moduleMountWarningText != null && !warningDismissed,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Box(Modifier.padding(top = 8.dp)) {
                         ModuleMountWarningCard(
-                            text = moduleMountWarningText,
+                            text = moduleMountWarningText.orEmpty(),
                             onClosed = { warningDismissed = true },
                         )
                     }
@@ -626,6 +595,17 @@ private fun APModuleList(
                 }
             }
 
+            if (viewModel.search.isNotEmpty()) {
+                item(key = "search-count") {
+                    Text(
+                        text = stringResource(R.string.apm_search_count, modules.size),
+                        fontSize = 13.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
+            }
+
             when (contentState) {
                 APModuleContentState.LOADING -> {
                     item(key = "loading") {
@@ -633,7 +613,9 @@ private fun APModuleList(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            APModuleLoadingState()
+                            if (!viewModel.isRefreshing) {
+                                Text(text = stringResource(R.string.apm_loading), textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -657,7 +639,9 @@ private fun APModuleList(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            APModuleEmptyState(isSearching = contentState == APModuleContentState.EMPTY_SEARCH)
+                            if (!viewModel.isRefreshing) {
+                                Text(text = stringResource(R.string.apm_empty), textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -738,4 +722,3 @@ private fun APModuleList(
         DownloadListener(context, onInstallModule)
     }
 }
-
