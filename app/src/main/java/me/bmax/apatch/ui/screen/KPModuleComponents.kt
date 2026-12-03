@@ -34,6 +34,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.extended.Update
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
@@ -44,6 +45,8 @@ internal fun KPModuleCard(
     onCheckedChange: (Boolean) -> Unit,
     onControl: () -> Unit,
     onRemove: () -> Unit,
+    updateVersion: String?,
+    onUpdate: () -> Unit,
 ) {
     val statuses = resolveKPModuleStatuses(
         loadSource = module.loadSource,
@@ -105,6 +108,13 @@ internal fun KPModuleCard(
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
                 }
+                if (updateVersion != null) {
+                    Text(
+                        text = stringResource(R.string.kpm_update_available, updateVersion),
+                        fontSize = 12.sp,
+                        color = MiuixTheme.colorScheme.primary,
+                    )
+                }
 
             }
 
@@ -125,7 +135,7 @@ internal fun KPModuleCard(
             overflow = TextOverflow.Ellipsis,
         )
 
-        if (module.loaded || (module.installed && module.loadSource != "embedded")) {
+        if (module.loaded || (module.installed && module.loadSource != "embedded") || updateVersion != null) {
             HorizontalDivider(
                 modifier = Modifier
                     .padding(vertical = 8.dp)
@@ -142,6 +152,11 @@ internal fun KPModuleCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
+                if (updateVersion != null) {
+                    val update = stringResource(R.string.apm_update)
+                    ModuleActionButton(icon = MiuixIcons.Update, contentDescription = update, text = update, onClick = onUpdate)
+                    Spacer(Modifier.width(12.dp))
+                }
                 if (module.loaded) {
                     ModuleActionButton(
                         icon = MiuixIcons.Settings,

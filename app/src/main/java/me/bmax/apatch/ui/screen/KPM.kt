@@ -68,6 +68,7 @@ import me.bmax.apatch.ui.component.LoadingDialogHandle
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.component.rememberWindowConfirmDialog
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
+import me.bmax.apatch.ui.install.rememberModuleDownload
 import me.bmax.apatch.ui.kernelmodule.KPModuleContentState
 import me.bmax.apatch.ui.kernelmodule.resolveKPModuleContentState
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
@@ -398,6 +399,9 @@ private fun KPModuleList(
     val controlSuccess = stringResource(R.string.kpm_control_ok)
     val controlFailed = stringResource(R.string.kpm_control_failed)
     val controlMessage = stringResource(R.string.kpm_control_outMsg)
+    val updateTitle = stringResource(R.string.apm_update)
+    val updateConfirm = stringResource(R.string.kpm_update_confirm)
+    val downloading = stringResource(R.string.apm_downloading)
     val contentState = resolveKPModuleContentState(
         isRefreshing = viewModel.isRefreshing,
         hasLoadError = viewModel.hasLoadError,
@@ -408,6 +412,8 @@ private fun KPModuleList(
     val context = LocalContext.current
     val confirmDialog = rememberWindowConfirmDialog()
     val loadingDialog = rememberLoadingDialog()
+    val moduleDownload = rememberModuleDownload()
+    val installConfirm = rememberModuleInstallConfirm()
     val dialogScope = rememberCoroutineScope()
     var controlTarget by remember { mutableStateOf<KPModel.KPMInfo?>(null) }
 
@@ -565,6 +571,7 @@ private fun KPModuleList(
                         key = { "${it.moduleId}:${it.name}" },
                     ) { module ->
                         val scope = rememberCoroutineScope()
+                        val update = viewModel.updates[module.moduleId]
                         KPModuleCard(
                             module = module,
                             checked = !module.disabled,
@@ -591,6 +598,29 @@ private fun KPModuleList(
                             onControl = { controlTarget = module },
                             onRemove = {
                                 scope.launch { onModuleUninstall(module) }
+                            },
+                            updateVersion = update?.version,
+                            onUpdate = {
+                                if (update != null) dialogScope.launch {
+                                    val answer = confirmDialog.awaitConfirm(
+                                        title = updateTitle,
+                                        content = updateConfirm.format(module.name, update.version),
+                                        confirm = updateTitle,
+                                    )
+                                    if (answer != ConfirmResult.Confirmed) return@launch
+                                    moduleDownload.start(
+                                        update.url,
+                                        "${module.moduleId}-${update.version}.kpm",
+                                        downloading.format(module.name),
+                                        "application/octet-stream",
+                                    ) { uri ->
+                                        if (!installConfirm.ask(uri)) return@start
+                                        val result = kpmInstallMutex.withLock { installKpm(uri, module.moduleId, update.version) }
+                                        val message = if (result == 0) R.string.apm_reboot_to_apply else R.string.kpm_load_toast_failed
+                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                        if (result == 0) viewModel.fetchModuleList()
+                                    }
+                                }
                             },
                         )
                     }
@@ -627,7 +657,7 @@ suspend fun loadModule(loadingDialog: LoadingDialogHandle, uri: Uri, args: Strin
 }
 
 /** Install a KPM from an app-local temporary file; it takes effect after reboot. */
-suspend fun installKpm(uri: Uri): Int = withContext(Dispatchers.IO) {
+suspend fun installKpm(uri: Uri, expectedId: String? = null, expectedVersion: String? = null): Int = withContext(Dispatchers.IO) {
     val tempDir: ExtendedFile =
         FileSystemManager.getLocal().getFile(apApp.cacheDir.path, "kpm-install")
     tempDir.deleteRecursively()
@@ -646,10 +676,14 @@ suspend fun installKpm(uri: Uri): Int = withContext(Dispatchers.IO) {
         val name = section["name"]?.trim().orEmpty()
         if (name.isEmpty()) return@withContext -4
         val id = safeKpmModuleId(name)
+        if (expectedId != null && id != expectedId) return@withContext -4
+        if (expectedVersion != null && section["version"]?.trim()?.trimStart('v', 'V') != expectedVersion.trim().trimStart('v', 'V')) {
+            return@withContext -4
+        }
         val dir = "${APApplication.KPMS_DIR}$id"
         val destination = "$dir/$id.kpm"
         val result = rootShellForResult(
-            "mkdir -p '$dir' && cp -f '${temp.path}' '$destination'",
+            "mkdir -p '$dir' && (cp -f '${temp.path}' '$destination.tmp' && mv -f '$destination.tmp' '$destination' || { rm -f '$destination.tmp'; false; })",
         )
         if (!result.isSuccess) return@withContext -5
 

@@ -186,6 +186,8 @@
     <string name="kpm_retry">Retry</string>
     <string name="kpm_module_summary">%1$d modules · %2$d loaded</string>
     <string name="kpm_version">Version</string>
+    <string name="kpm_update_available">Update available: %1$s</string>
+    <string name="kpm_update_confirm">Update %1$s to %2$s?</string>
     <string name="kpm_license">License</string>
     <string name="kpm_author">Author</string>
     <string name="kpm_desc">Desc</string>
