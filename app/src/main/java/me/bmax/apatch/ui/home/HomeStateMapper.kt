@@ -230,7 +230,12 @@ internal fun HomeUiState.needsRootAccess(): Boolean =
  * least one layer has to be there; otherwise the entry would only open a dialog whose every action
  * is disabled.
  */
+internal fun HomeUiState.canRemoveAndroidPatch(): Boolean =
+    capability.rootAccess == RootAccessProbeState.AVAILABLE && capability.androidPatch.isUsable()
+
+internal fun HomeUiState.canUninstallKernelPatch(): Boolean =
+    capability.rootAccess == RootAccessProbeState.AVAILABLE && capability.kernelPatch.isUsable() &&
+        capability.mode != RootMode.JAILBREAK && environment?.jailbreakActive != true
+
 internal fun HomeUiState.canUninstallAnything(): Boolean =
-    capability.rootAccess == RootAccessProbeState.AVAILABLE &&
-        (capability.kernelPatch.isUsable() ||
-            capability.androidPatch == RootLayerState.AVAILABLE)
+    canRemoveAndroidPatch() || canUninstallKernelPatch()

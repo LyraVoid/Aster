@@ -406,6 +406,19 @@ class HomeStateMapperTest {
     }
 
     @Test
+    fun `jailbreak only allows removal of AndroidPatch`() {
+        val capability = readyCapability(
+            kernelPatch = RootLayerState.AVAILABLE,
+            androidPatch = RootLayerState.NEED_UPDATE,
+            mode = RootMode.JAILBREAK,
+        )
+        val state = HomeUiState(capability = capability)
+        assertTrue(state.canRemoveAndroidPatch())
+        assertFalse(state.canUninstallKernelPatch())
+        assertFalse(state.copy(capability = capability.copy(androidPatch = RootLayerState.UNAVAILABLE)).canUninstallAnything())
+    }
+
+    @Test
     fun `each layer reports its own versions`() {
         // The kernel patch is measured in KernelPatch versions, the system patch in the patch build
         // the manager was compiled against. Both sides of the arrow have to come from one layer.

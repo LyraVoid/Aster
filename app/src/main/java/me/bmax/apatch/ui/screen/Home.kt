@@ -126,6 +126,8 @@ import me.bmax.apatch.ui.home.HomeWallpaperViewModel
 import me.bmax.apatch.ui.home.LocalHomeWallpaperViewModel
 import me.bmax.apatch.ui.home.androidVersion
 import me.bmax.apatch.ui.home.canUninstallAnything
+import me.bmax.apatch.ui.home.canRemoveAndroidPatch
+import me.bmax.apatch.ui.home.canUninstallKernelPatch
 import me.bmax.apatch.ui.home.displayName
 import me.bmax.apatch.ui.home.needsRootAccess
 import me.bmax.apatch.ui.home.resolveUpdateLayer
@@ -3086,8 +3088,8 @@ private fun UninstallDialog(
     onUninstallAll: () -> Unit,
 ) {
     val hasRoot = state.capability.rootAccess == RootAccessProbeState.AVAILABLE
-    val canRemoveAndroidPatch = hasRoot && state.capability.androidPatch == RootLayerState.AVAILABLE
-    val canUninstallAll = hasRoot && state.capability.kernelPatch.isUsable()
+    val canRemoveAndroidPatch = state.canRemoveAndroidPatch()
+    val canUninstallAll = state.canUninstallKernelPatch()
 
     // An option that cannot run is left out rather than shown greyed: the two rows are the whole
     // of the choice, and one that does nothing says less than its absence does.
