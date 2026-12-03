@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable
 import android.os.IBinder
 import android.os.Parcelable
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -19,7 +20,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -29,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.IAPRootService
@@ -45,12 +50,12 @@ import me.bmax.apatch.ui.superuser.SuperUserUiState
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.HanziToPinyin
 import me.bmax.apatch.util.PkgConfig
+import me.bmax.apatch.util.RootIo
+import me.bmax.apatch.util.createRootShell
+import me.bmax.apatch.util.prepareRootServiceJar
 import java.text.Collator
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 
 class SuperUserViewModel : ViewModel() {
@@ -356,31 +361,11 @@ class SuperUserViewModel : ViewModel() {
         persistSortPreference(sortBy)
     }
 
-    private suspend inline fun connectRootService(
-        crossinline onDisconnect: () -> Unit = {}
-    ): Pair<IBinder, ServiceConnection> = suspendCoroutine {
-        val connection = object : ServiceConnection {
-            override fun onServiceDisconnected(name: ComponentName?) {
-                onDisconnect()
-            }
-
-            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                it.resume(binder as IBinder to this)
-            }
-        }
-        val intent = Intent(apApp, RootServices::class.java)
-        val task = RootServices.bindOrTask(
-            intent,
-            Shell.EXECUTOR,
-            connection,
-        )
-        val shell = APatchCli.SHELL
-        task?.let { it1 -> shell.execTask(it1) }
-    }
-
-    private fun stopRootService() {
-        val intent = Intent(apApp, RootServices::class.java)
-        RootServices.stop(intent)
+    private class AppListBinding : ServiceConnection {
+        val result = CompletableDeferred<IBinder?>()
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) { result.complete(binder) }
+        override fun onNullBinding(name: ComponentName?) { result.complete(null) }
+        override fun onServiceDisconnected(name: ComponentName?) { result.complete(null) }
     }
 
     suspend fun ensureAppListLoaded() {
@@ -401,38 +386,38 @@ class SuperUserViewModel : ViewModel() {
         _isRefreshing.value = true
         _errorMessage.value = null
 
+        val binding = AppListBinding()
+        var temporaryShell: Shell? = null
         try {
-            val result = connectRootService {
-                Log.w(TAG, "RootService disconnected")
+            val shell = withContext(Dispatchers.IO) {
+                prepareRootServiceJar(apApp)
+                val cached = APatchCli.SHELL
+                if (cached.isRoot && cached.isAlive) cached
+                else createRootShell(requireRoot = true).also { temporaryShell = it }
             }
+            val task = withContext(Dispatchers.Main) {
+                RootServices.bindOrTask(Intent(apApp, RootServices::class.java), ContextCompat.getMainExecutor(apApp), binding)
+            }
+            task?.let { Shell.EXECUTOR.execute {
+                runCatching { shell.execTask(it) }.onFailure(binding.result::completeExceptionally)
+            } }
+            val binder = withTimeoutOrNull(10_000) { binding.result.await() }
+                ?: error("Unable to connect to the root service")
 
             withContext(Dispatchers.IO) {
-                val binder = result.first
                 val allPackages = IAPRootService.Stub.asInterface(binder).getPackages(0)
-
-                withContext(Dispatchers.Main) {
-                    stopRootService()
-                }
                 val uidResult = Natives.suUidsResult()
                 if (!uidResult.isSuccess) {
                     Log.e(TAG, "Failed to read authorized UIDs: rc=${uidResult.rc}")
                     _errorMessage.value = apApp.getString(R.string.su_error_read_uids)
                     return@withContext
                 }
-                val uids = uidResult.uids.toList()
-                Log.d(TAG, "all allows: $uids")
+                val uids = uidResult.uids.toSet()
+                val configs = RootIo.withRootBlocking { PkgConfig.readConfigs() }
 
-                var configs: HashMap<Int, PkgConfig.Config> = HashMap()
-                thread {
-                    Natives.su()
-                    configs = PkgConfig.readConfigs()
-                }.join()
-
-                Log.d(TAG, "all configs: $configs")
-
-                val newApps = allPackages.list.map {
-                    val appInfo = it.applicationInfo
-                    val uid = appInfo!!.uid
+                val newApps = allPackages.list.mapNotNull {
+                    val appInfo = it.applicationInfo ?: return@mapNotNull null
+                    val uid = appInfo.uid
                     val actProfile = if (uids.contains(uid)) Natives.suProfile(uid) else null
                     val config = configs.getOrDefault(
                         uid, PkgConfig.Config(appInfo.packageName, Natives.isUidExcluded(uid), 0, Natives.Profile(uid = uid))
@@ -464,10 +449,19 @@ class SuperUserViewModel : ViewModel() {
                     }
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to fetch app list", e)
             _errorMessage.value = e.localizedMessage ?: "Failed to fetch application list"
         } finally {
+            binding.result.cancel()
+            withContext(NonCancellable + Dispatchers.Main) {
+                runCatching { RootServices.unbind(binding) }
+            }
+            withContext(NonCancellable + Dispatchers.IO) {
+                runCatching { temporaryShell?.close() }
+            }
             isRefreshing = false
             _isLoading.value = false
         }
