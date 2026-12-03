@@ -452,10 +452,8 @@
     <string name="home_layout_compact_summary">Trạng thái trải khắp trang, với chế độ hoạt động ở cuối.</string>
     <string name="home_layout_list">Danh sách</string>
     <string name="home_layout_list_summary">Trạng thái dưới dạng một hàng, với thao tác cần thực hiện ở cuối hàng.</string>
-    <string name="app_density_title">Kích thước hiển thị</string>
-    <string name="app_density_summary">Kích thước mà ứng dụng này tự hiển thị. Hệ thống không bị ảnh hưởng.</string>
-    <string name="app_density_follow_summary">Theo kích thước mà thiết bị yêu cầu (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Kích thước hiển thị</string>
+    <string name="settings_page_scale_summary">Kích thước mà ứng dụng này tự hiển thị. Hệ thống không bị ảnh hưởng.</string>
     <string name="navigation_mode_auto">Tự động</string>
     <string name="navigation_mode_bottom">Điều hướng thanh dưới</string>
     <string name="navigation_mode_sidebar">Điều hướng thanh bên</string>

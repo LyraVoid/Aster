@@ -1,7 +1,7 @@
 package me.bmax.apatch.ui.screen
 
 import android.os.Build
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,11 +45,9 @@ import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Report
 import top.yukonga.miuix.kmp.icon.extended.Sidebar
-import top.yukonga.miuix.kmp.icon.extended.Translate
-import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.icon.extended.Tune
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
-import java.util.Locale
 
 /**
  * The way into everything that can be set: one row per subject, each saying what that subject is at
@@ -82,8 +80,6 @@ fun SettingScreen(navigator: DestinationsNavigator) {
         systemDynamicEnabled = prefs.getBoolean(SystemDynamicColorKey, true),
         dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     ).label
-    val languageSummary = rememberApplicationLanguageLabel()
-
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberMiuixBackdrop()
 
@@ -106,8 +102,9 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = maxOf(innerPadding.calculateBottomPadding(), LocalFloatingNavigationInset.current) + 16.dp,
             ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item(key = "subjects") {
+            item(key = "interface") {
                 SettingsCard {
                     ArrowPreference(
                         title = stringResource(R.string.settings_section_appearance),
@@ -129,6 +126,18 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                         startAction = { SettingsIcon(MiuixIcons.Sidebar) },
                         onClick = { navigator.navigate(NavigationSettingsScreenDestination) },
                     )
+                    AppLanguagePreference()
+                }
+            }
+
+            item(key = "app_and_system") {
+                SettingsCard {
+                    ArrowPreference(
+                        title = stringResource(R.string.settings_section_app_behavior),
+                        summary = stringResource(R.string.settings_section_app_behavior_summary),
+                        startAction = { SettingsIcon(MiuixIcons.Tune) },
+                        onClick = { navigator.navigate(GeneralSettingsScreenDestination) },
+                    )
 
                     ArrowPreference(
                         title = stringResource(R.string.settings_section_kernel),
@@ -137,14 +146,10 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                         startAction = { SettingsIcon(MiuixIcons.All) },
                         onClick = { navigator.navigate(KernelSettingsScreenDestination) },
                     )
-
-                    ArrowPreference(
-                        title = stringResource(R.string.settings_section_general),
-                        summary = languageSummary,
-                        startAction = { SettingsIcon(MiuixIcons.Translate) },
-                        onClick = { navigator.navigate(GeneralSettingsScreenDestination) },
-                    )
-
+                }
+            }
+            item(key = "support") {
+                SettingsCard {
                     ArrowPreference(
                         title = stringResource(R.string.settings_section_diagnostics),
                         startAction = { SettingsIcon(MiuixIcons.Report) },

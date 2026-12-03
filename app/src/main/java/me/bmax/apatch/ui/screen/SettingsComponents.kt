@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -40,7 +39,6 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
-import androidx.core.content.edit
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
@@ -66,12 +64,15 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.FileDownloads
 import top.yukonga.miuix.kmp.icon.extended.Share
+import top.yukonga.miuix.kmp.icon.extended.Translate
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.util.Locale
 
 @Composable
 internal fun SettingsSectionCard(
@@ -197,120 +198,31 @@ internal fun colorsList(): List<APColor> = listOf(
 internal fun colorNameToString(colorName: String): Int =
     colorsList().firstOrNull { it.name == colorName }?.nameId ?: R.string.blue_theme
 
-/**
- * The name the language row gives the language in force.
- *
- * Taken from the same list the dialog offers, not from the locale's own display name: a display
- * name is resolved *in* the language being displayed, so a themed locale comes back as a bare tag
- * ("Mgl") or as a plain "中文" that says nothing about which of the six is on.
- */
 @Composable
-internal fun rememberApplicationLanguageLabel(): String {
+internal fun AppLanguagePreference() {
     val languages = stringArrayResource(R.array.languages)
-    val values = stringArrayResource(R.array.languages_values)
-    val tag = AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag()
-    return remember(tag, languages, values) {
-        if (tag == null) {
-            languages.firstOrNull().orEmpty()
-        } else {
-            values.indexOfFirst { it.equals(tag, ignoreCase = true) }
-                .takeIf { it >= 0 }
-                ?.let { languages.getOrNull(it) }
-                ?: tag
-        }
+    val tags = stringArrayResource(R.array.languages_values)
+    val currentLocales = AppCompatDelegate.getApplicationLocales()
+    val currentTag = currentLocales[0]?.toLanguageTag()
+    val selectedIndex = if (currentTag == null) 0 else tags.indexOfFirst {
+        Locale.forLanguageTag(it).toLanguageTag().equals(currentTag, ignoreCase = true)
     }
-}
 
-@Composable
-internal fun LanguageDialog(
-    show: Boolean,
-    onDismiss: () -> Unit,
-) {
-    val languages = stringArrayResource(R.array.languages)
-    val languageValues = stringArrayResource(R.array.languages_values)
-    val selectedTag = AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag()
-
-    WindowDialog(
-        show = show,
+    WindowDropdownPreference(
         title = stringResource(R.string.settings_app_language),
-        onDismissRequest = onDismiss,
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 480.dp),
-        ) {
-            itemsIndexed(
-                items = languages,
-                key = { index, _ -> index },
-            ) { index, language ->
-                val selected = if (index == 0) {
-                    selectedTag == null
-                } else {
-                    languageValues[index].equals(selectedTag, ignoreCase = true)
-                }
-                RadioButtonPreference(
-                    title = language,
-                    selected = selected,
-                    onClick = {
-                        if (index == 0) {
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.getEmptyLocaleList(),
-                            )
-                        } else {
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.forLanguageTags(languageValues[index]),
-                            )
-                        }
-                        onDismiss()
-                    },
-                )
+        items = languages.toList(),
+        selectedIndex = selectedIndex,
+        summary = currentTag?.takeIf { selectedIndex == -1 },
+        startAction = { SettingsIcon(MiuixIcons.Translate) },
+        onSelectedIndexChange = { index ->
+            val locales = if (index == 0) {
+                LocaleListCompat.getEmptyLocaleList()
+            } else {
+                LocaleListCompat.forLanguageTags(tags[index])
             }
-        }
-    }
-}
-
-/**
- * The brand the standard home calls itself. The names are products rather than prose, so they are
- * kept beside their stable keys and never translated; the panorama home keeps its own title.
- */
-@Composable
-internal fun HomeTitleDialog(
-    show: Boolean,
-    onDismiss: () -> Unit,
-    onSelected: (key: String) -> Unit = {},
-) {
-    val titles = stringArrayResource(R.array.home_titles)
-    val values = stringArrayResource(R.array.home_titles_values)
-    var selected by remember { mutableStateOf(APApplication.sharedPreferences.getString(APApplication.HOME_TITLE, "aster") ?: "aster") }
-
-    OverlayDialog(
-        show = show,
-        title = stringResource(R.string.settings_home_title),
-        onDismissRequest = onDismiss,
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 480.dp),
-        ) {
-            itemsIndexed(
-                items = titles,
-                key = { index, _ -> values[index] },
-            ) { index, title ->
-                RadioButtonPreference(
-                    title = title,
-                    selected = values[index] == selected,
-                    onClick = {
-                        APApplication.sharedPreferences.edit { putString(APApplication.HOME_TITLE, values[index]) }
-                        selected = values[index]
-                        onSelected(values[index])
-                        onDismiss()
-                    },
-                )
-            }
-        }
-    }
+            if (locales != currentLocales) AppCompatDelegate.setApplicationLocales(locales)
+        },
+    )
 }
 
 /**

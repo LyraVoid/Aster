@@ -452,10 +452,8 @@
     <string name="home_layout_compact_summary">الحالة عبر الصفحة كاملة، مع وضع العمل في أسفلها.</string>
     <string name="home_layout_list">قائمة</string>
     <string name="home_layout_list_summary">الحالة في صف، مع الإجراء المطلوب في نهايته.</string>
-    <string name="app_density_title">حجم العرض</string>
-    <string name="app_density_summary">الحجم الذي يعرض به هذا التطبيق نفسه. ولا يُمس حجم النظام.</string>
-    <string name="app_density_follow_summary">الحجم الذي يطلبه الجهاز (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">حجم العرض</string>
+    <string name="settings_page_scale_summary">الحجم الذي يعرض به هذا التطبيق نفسه. ولا يُمس حجم النظام.</string>
     <string name="navigation_mode_auto">تلقائي</string>
     <string name="navigation_mode_bottom">تنقل سفلي</string>
     <string name="navigation_mode_sidebar">تنقل جانبي</string>

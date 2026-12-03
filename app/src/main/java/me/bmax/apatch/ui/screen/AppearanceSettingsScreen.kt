@@ -2,7 +2,6 @@ package me.bmax.apatch.ui.screen
 
 import android.net.Uri
 import android.os.Build
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.ramcosta.composedestinations.annotation.Destination
@@ -34,16 +33,14 @@ import me.bmax.apatch.ui.component.SwitchIndicator
 import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.settings.resolveSettingsFeatureAvailability
-import me.bmax.apatch.ui.shell.AppDensity
 import me.bmax.apatch.ui.shell.GlobalLayout
-import me.bmax.apatch.ui.shell.GlobalLayoutDialog
-import me.bmax.apatch.ui.shell.HomeLayoutDialog
+import me.bmax.apatch.ui.shell.HomeLayout
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
-import me.bmax.apatch.ui.shell.rememberAppDensity
-import me.bmax.apatch.ui.shell.rememberDeviceDensity
 import me.bmax.apatch.ui.shell.rememberGlobalLayout
 import me.bmax.apatch.ui.shell.rememberHomeLayout
+import me.bmax.apatch.ui.shell.setGlobalLayout
+import me.bmax.apatch.ui.shell.setHomeLayout
 import me.bmax.apatch.ui.theme.CustomFont
 import me.bmax.apatch.ui.theme.SystemDynamicColorKey
 import me.bmax.apatch.ui.theme.displayName
@@ -56,6 +53,8 @@ import me.bmax.apatch.ui.theme.rememberWallpaperColorThemeState
 import me.bmax.apatch.ui.theme.themeColorSourceOf
 import me.bmax.apatch.util.LauncherIconUtils
 import me.bmax.apatch.util.ui.LocalSnackbarHost
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SnackbarDuration
@@ -66,16 +65,12 @@ import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Notes
 import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Reset
 import top.yukonga.miuix.kmp.icon.extended.ScreenMirroring
 import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.icon.extended.Tune
-import top.yukonga.miuix.kmp.icon.extended.ZoomOut
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SliderPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
-import kotlin.math.roundToInt
 
 /**
  * What the app looks like: which family Home is drawn in, the palette it is painted with, and the
@@ -91,27 +86,11 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
     val prefs = APApplication.sharedPreferences
     val context = LocalContext.current
     val globalLayout by rememberGlobalLayout()
-    val appDensity by rememberAppDensity()
-    val deviceDensity = rememberDeviceDensity()
-    val activity = LocalActivity.current
-    // The slider reads the density the app was told to use, and while it follows the device the
-    // number it starts from is the device's own, so letting go of the switch alone would change
-    // nothing and the drag would begin where the app already stands.
-    var densityDraft by rememberSaveable(appDensity) {
-        mutableIntStateOf(if (appDensity == AppDensity.FollowSystem) deviceDensity else appDensity)
-    }
-    val densityRange = minOf(AppDensity.Min, deviceDensity).toFloat()..
-        maxOf(AppDensity.Max, deviceDensity).toFloat()
-    // The slider moves in tens, which is finer than anyone can tell two sizes apart by and coarse
-    // enough that the number read back is a round one.
-    val densitySteps = ((densityRange.endInclusive - densityRange.start) / 10f).toInt() - 1
     val homeLayout by rememberHomeLayout()
     // Only the source of the colour is shown here; the colour itself, and how it is spread over
     // the scheme, are picked on the page this row opens.
     val wallpaperColorTheme = rememberWallpaperColorThemeState()
     val themeColorScheme = rememberThemeColorSchemeState()
-    var showGlobalLayoutDialog by rememberSaveable { mutableStateOf(false) }
-    var showHomeLayoutDialog by rememberSaveable { mutableStateOf(false) }
     var nightFollowSystem by rememberSaveable {
         mutableStateOf(prefs.getBoolean("night_mode_follow_sys", true))
     }
@@ -191,7 +170,7 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
                     LocalFloatingNavigationInset.current + 32.dp,
             ),
         ) {
-            item(key = "look") {
+            item(key = "theme") {
                 SettingsCard {
                     // Where the colour comes from, how it is spread over the scheme and which spec
                     // it is built to are one decision, so they are read on one page. The row says
@@ -206,23 +185,74 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
                         },
                         onClick = { navigator.navigate(ThemeColorScreenDestination) },
                     )
-
-                    ArrowPreference(
-                        title = stringResource(R.string.global_layout_title),
-                        summary = stringResource(globalLayout.label),
-                        startAction = { SettingsIcon(MiuixIcons.ScreenMirroring) },
-                        onClick = { showGlobalLayoutDialog = true },
+                    IndicatorSwitchPreference(
+                        checked = nightFollowSystem,
+                        onCheckedChange = { enabled ->
+                            prefs.edit { putBoolean("night_mode_follow_sys", enabled) }
+                            nightFollowSystem = enabled
+                            refreshTheme.value = true
+                        },
+                        title = stringResource(R.string.settings_night_mode_follow_sys),
+                        summary = stringResource(R.string.settings_night_mode_follow_sys_summary),
+                        startAction = { SettingsIcon(MiuixIcons.Refresh) },
                     )
+                    if (availability.nightTheme) {
+                        IndicatorSwitchPreference(
+                            checked = nightThemeEnabled,
+                            onCheckedChange = { enabled ->
+                                prefs.edit { putBoolean("night_mode_enabled", enabled) }
+                                nightThemeEnabled = enabled
+                                refreshTheme.value = true
+                            },
+                            title = stringResource(R.string.settings_night_theme_enabled),
+                            startAction = { SettingsIcon(MiuixIcons.Theme) },
+                        )
+                    }
+                }
+            }
 
-                    // How the standard Home is headed is the standard Home's own choice, so its row
-                    // sits under the family it belongs to and is only there while that family is the
-                    // one in use: the panorama Home draws its own scene chrome instead.
+            item(key = "home") {
+                SettingsCard {
+                    WindowDropdownPreference(
+                        title = stringResource(R.string.global_layout_title),
+                        entry = DropdownEntry(GlobalLayout.entries.map { layout ->
+                            DropdownItem(
+                                text = stringResource(layout.label),
+                                summary = stringResource(layout.summary),
+                                selected = globalLayout == layout,
+                                onClick = { setGlobalLayout(layout) },
+                            )
+                        }),
+                        startAction = { SettingsIcon(MiuixIcons.ScreenMirroring) },
+                    )
                     if (globalLayout == GlobalLayout.Standard) {
-                        ArrowPreference(
+                        WindowDropdownPreference(
                             title = stringResource(R.string.home_layout_title),
-                            summary = stringResource(homeLayout.label),
+                            entry = DropdownEntry(HomeLayout.entries.map { layout ->
+                                DropdownItem(
+                                    text = stringResource(layout.label),
+                                    summary = stringResource(layout.summary),
+                                    selected = homeLayout == layout,
+                                    onClick = { setHomeLayout(layout) },
+                                )
+                            }),
                             startAction = { SettingsIcon(MiuixIcons.HorizontalSplit) },
-                            onClick = { showHomeLayoutDialog = true },
+                        )
+                        val homeTitles = stringArrayResource(R.array.home_titles)
+                        val homeTitleTags = stringArrayResource(R.array.home_titles_values)
+                        var homeTitle by rememberSaveable {
+                            mutableStateOf(prefs.getString(APApplication.HOME_TITLE, "aster"))
+                        }
+                        WindowDropdownPreference(
+                            title = stringResource(R.string.settings_home_title),
+                            items = homeTitles.toList(),
+                            selectedIndex = homeTitleTags.indexOf(homeTitle).coerceAtLeast(0),
+                            startAction = { SettingsIcon(MiuixIcons.Notes) },
+                            onSelectedIndexChange = { index ->
+                                val tag = homeTitleTags[index]
+                                prefs.edit { putString(APApplication.HOME_TITLE, tag) }
+                                homeTitle = tag
+                            },
                         )
 
                         // The status line wears the face only in the standard Home, so the switch
@@ -287,9 +317,11 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
                 }
             }
 
-            // What the app is set in is its own subject, so it gets its own card: the row says which
-            // font is in use and the dialog holds the two controls that change that.
-            item(key = "type") {
+            // How large the app draws itself is the app's own business, so the two rows that decide
+            // it stand together: leaving the size to the device, and the slider that says what the
+            // app was given instead. Neither touches the system, and both cost the Activity in use
+            // one rebuild, which is the only way a Context can be exchanged under a window.
+            item(key = "display") {
                 SettingsCard {
                     ArrowPreference(
                         title = stringResource(R.string.settings_font),
@@ -297,46 +329,6 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
                         startAction = { SettingsIcon(MiuixIcons.Notes) },
                         onClick = { showFontDialog = true },
                     )
-                }
-            }
-
-            item(key = "night") {
-                SettingsCard {
-                    IndicatorSwitchPreference(
-                        checked = nightFollowSystem,
-                        onCheckedChange = { enabled ->
-                            prefs.edit { putBoolean("night_mode_follow_sys", enabled) }
-                            nightFollowSystem = enabled
-                            refreshTheme.value = true
-                        },
-                        title = stringResource(R.string.settings_night_mode_follow_sys),
-                        summary = stringResource(R.string.settings_night_mode_follow_sys_summary),
-                        startAction = {
-                            SettingsIcon(MiuixIcons.Refresh)
-                        },
-                    )
-
-                    if (availability.nightTheme) {
-                        IndicatorSwitchPreference(
-                            checked = nightThemeEnabled,
-                            onCheckedChange = { enabled ->
-                                prefs.edit { putBoolean("night_mode_enabled", enabled) }
-                                nightThemeEnabled = enabled
-                                refreshTheme.value = true
-                            },
-                            title = stringResource(R.string.settings_night_theme_enabled),
-                            startAction = {
-                                SettingsIcon(MiuixIcons.Theme)
-                            },
-                        )
-                    }
-                }
-            }
-
-            // The switches the manager draws itself, which is every switch outside the preference
-            // rows Miuix owns: the module cards, the root grants, the runtime-safety opt-in.
-            item(key = "indicator") {
-                SettingsCard {
                     IndicatorSwitchPreference(
                         checked = switchIndicator,
                         onCheckedChange = { enabled ->
@@ -349,65 +341,10 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
                             SettingsIcon(MiuixIcons.Ok)
                         },
                     )
-                }
-            }
-
-            // How large the app draws itself is the app's own business, so the two rows that decide
-            // it stand together: leaving the size to the device, and the slider that says what the
-            // app was given instead. Neither touches the system, and both cost the Activity in use
-            // one rebuild, which is the only way a Context can be exchanged under a window.
-            item(key = "size") {
-                SettingsCard {
-                    IndicatorSwitchPreference(
-                        checked = appDensity == AppDensity.FollowSystem,
-                        onCheckedChange = { follow ->
-                            AppDensity.set(
-                                if (follow) AppDensity.FollowSystem else deviceDensity,
-                            )
-                            activity?.recreate()
-                        },
-                        title = stringResource(R.string.system_default),
-                        summary = stringResource(
-                            R.string.app_density_follow_summary,
-                            deviceDensity,
-                        ),
-                        startAction = { SettingsIcon(MiuixIcons.Reset) },
-                    )
-
-                    // The slider means nothing while the device's size is the one in use, and a row
-                    // that would change nothing is left out rather than greyed, the way the rows
-                    // that wait on a switch elsewhere in these settings are.
-                    if (appDensity != AppDensity.FollowSystem) {
-                        SliderPreference(
-                            value = densityDraft.toFloat(),
-                            onValueChange = { densityDraft = it.roundToInt() },
-                            onValueChangeFinished = {
-                                AppDensity.set(densityDraft)
-                                activity?.recreate()
-                            },
-                            title = stringResource(R.string.app_density_title),
-                            summary = stringResource(R.string.app_density_summary),
-                            valueText = stringResource(R.string.app_density_value, densityDraft),
-                            startAction = { SettingsIcon(MiuixIcons.ZoomOut) },
-                            valueRange = densityRange,
-                            steps = densitySteps,
-                        )
-                    }
+                    PageScalePreference()
                 }
             }
         }
-
-        GlobalLayoutDialog(
-            show = showGlobalLayoutDialog,
-            selected = globalLayout,
-            onDismissRequest = { showGlobalLayoutDialog = false },
-        )
-
-        HomeLayoutDialog(
-            show = showHomeLayoutDialog,
-            selected = homeLayout,
-            onDismissRequest = { showHomeLayoutDialog = false },
-        )
 
         FontDialog(
             show = showFontDialog,

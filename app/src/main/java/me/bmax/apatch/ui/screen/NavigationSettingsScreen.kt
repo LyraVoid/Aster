@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -39,9 +36,7 @@ import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.Sidebar
-import top.yukonga.miuix.kmp.window.WindowDialog
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 /**
@@ -62,7 +57,6 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
     val floatingGlass by rememberVisualFlag("floating_glass", true)
     val floatingAutoHide by rememberVisualFlag("floating_auto_hide", false)
     val floatingScrollHide by rememberVisualFlag("floating_scroll_hide", false)
-    var showNavigationModeDialog by rememberSaveable { mutableStateOf(false) }
 
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberMiuixBackdrop()
@@ -89,24 +83,6 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
                     LocalFloatingNavigationInset.current + 32.dp,
             ),
         ) {
-            item(key = "entries") {
-                SettingsCard {
-                    listOf(
-                        PrimaryDestination.KModule to "show_nav_kpm",
-                        PrimaryDestination.SuperUser to "show_nav_superuser",
-                        PrimaryDestination.AModule to "show_nav_apm",
-                    ).forEach { (destination, key) ->
-                        IndicatorSwitchPreference(
-                            title = stringResource(R.string.navigation_show_entry, stringResource(destination.label)),
-                            summary = stringResource(R.string.navigation_show_entry_summary),
-                            checked = entryPreferences.shows(destination),
-                            onCheckedChange = { setVisualFlag(key, it) },
-                            startAction = { SettingsIcon(destination.icon) },
-                        )
-                    }
-                }
-            }
-
             item(key = "shell") {
                 SettingsCard {
                     IndicatorSwitchPreference(
@@ -127,11 +103,15 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
                     // The classic shell is the one with a choice of sides, so the row belongs with
                     // it rather than with the floating bar.
                     if (globalLayout == GlobalLayout.Standard && !floatingPreferred) {
-                        ArrowPreference(
+                        WindowDropdownPreference(
                             title = stringResource(R.string.navigation_mode_title),
-                            summary = stringResource(navigationMode.label),
+                            summary = if (navigationMode == NavigationMode.Auto) {
+                                stringResource(R.string.navigation_mode_auto_summary)
+                            } else null,
+                            items = NavigationMode.entries.map { stringResource(it.label) },
+                            selectedIndex = navigationMode.ordinal,
                             startAction = { SettingsIcon(MiuixIcons.More) },
-                            onClick = { showNavigationModeDialog = true },
+                            onSelectedIndexChange = { setNavigationMode(NavigationMode.entries[it]) },
                         )
                     }
                 }
@@ -172,27 +152,22 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
                     }
                 }
             }
-        }
-
-        WindowDialog(
-            show = showNavigationModeDialog,
-            title = stringResource(R.string.navigation_mode_title),
-            onDismissRequest = { showNavigationModeDialog = false },
-        ) {
-            NavigationMode.entries.forEach { mode ->
-                RadioButtonPreference(
-                    title = stringResource(mode.label),
-                    summary = if (mode == NavigationMode.Auto) {
-                        stringResource(R.string.navigation_mode_auto_summary)
-                    } else {
-                        null
-                    },
-                    selected = navigationMode == mode,
-                    onClick = {
-                        showNavigationModeDialog = false
-                        setNavigationMode(mode)
-                    },
-                )
+            item(key = "entries") {
+                SettingsCard {
+                    listOf(
+                        PrimaryDestination.KModule to "show_nav_kpm",
+                        PrimaryDestination.SuperUser to "show_nav_superuser",
+                        PrimaryDestination.AModule to "show_nav_apm",
+                    ).forEach { (destination, key) ->
+                        IndicatorSwitchPreference(
+                            title = stringResource(R.string.navigation_show_entry, stringResource(destination.label)),
+                            summary = stringResource(R.string.navigation_show_entry_summary),
+                            checked = entryPreferences.shows(destination),
+                            onCheckedChange = { setVisualFlag(key, it) },
+                            startAction = { SettingsIcon(destination.icon) },
+                        )
+                    }
+                }
             }
         }
     }

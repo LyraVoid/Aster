@@ -450,10 +450,8 @@
     <string name="home_layout_compact_summary">El estado ocupa toda la página, con el modo de funcionamiento al pie.</string>
     <string name="home_layout_list">Lista</string>
     <string name="home_layout_list_summary">El estado en una fila, con la acción solicitada al final.</string>
-    <string name="app_density_title">Tamaño de pantalla</string>
-    <string name="app_density_summary">El tamaño con el que se dibuja esta aplicación. El sistema no se modifica.</string>
-    <string name="app_density_follow_summary">El tamaño que pida el dispositivo (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Tamaño de pantalla</string>
+    <string name="settings_page_scale_summary">El tamaño con el que se dibuja esta aplicación. El sistema no se modifica.</string>
     <string name="navigation_mode_auto">Automática</string>
     <string name="navigation_mode_bottom">Navegación inferior</string>
     <string name="navigation_mode_sidebar">Navegación lateral</string>

@@ -401,10 +401,8 @@
     <string name="home_layout_compact_summary">状态横贯全页，行法之式现于仙卡下沿。</string>
     <string name="home_layout_list">名录</string>
     <string name="home_layout_list_summary">状态排作一行，施法之钮置于行末。</string>
-    <string name="app_density_title">显化之大小</string>
-    <string name="app_density_summary">只易本器显化之大小，天道不动。</string>
-    <string name="app_density_follow_summary">用仙器所赐之密度（%1$d DPI）。</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">显化之大小</string>
+    <string name="settings_page_scale_summary">只易本器显化之大小，天道不动。</string>
     <string name="navigation_mode_auto">天机自动适配</string>
     <string name="navigation_mode_bottom">底阵</string>
     <string name="navigation_mode_sidebar">侧阵</string>

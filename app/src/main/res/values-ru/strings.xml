@@ -450,10 +450,8 @@
     <string name="home_layout_compact_summary">Состояние на всю ширину страницы, а режим работы — внизу.</string>
     <string name="home_layout_list">Список</string>
     <string name="home_layout_list_summary">Состояние в виде строки, а требуемое действие — в её конце.</string>
-    <string name="app_density_title">Размер отображения</string>
-    <string name="app_density_summary">Размер, в котором отрисовывается это приложение. Система не изменяется.</string>
-    <string name="app_density_follow_summary">Размер, заданный устройством (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Размер отображения</string>
+    <string name="settings_page_scale_summary">Размер, в котором отрисовывается это приложение. Система не изменяется.</string>
     <string name="navigation_mode_auto">Автоматически</string>
     <string name="navigation_mode_bottom">Нижняя навигация</string>
     <string name="navigation_mode_sidebar">Боковая навигация</string>

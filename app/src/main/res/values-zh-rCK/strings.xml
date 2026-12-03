@@ -401,10 +401,8 @@
     <string name="home_layout_compact_summary">状态横贯整页，工作模式压在菜牌下沿。</string>
     <string name="home_layout_list">菜单列</string>
     <string name="home_layout_list_summary">状态排成一溜，动作按钮搁在行尾。</string>
-    <string name="app_density_title">码盘大小</string>
-    <string name="app_density_summary">只改本店画出来的大小，系统的码盘不动。</string>
-    <string name="app_density_follow_summary">照灶台给的密度来（%1$d DPI）。</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">码盘大小</string>
+    <string name="settings_page_scale_summary">只改本店画出来的大小，系统的码盘不动。</string>
     <string name="navigation_mode_auto">自己看着办</string>
     <string name="navigation_mode_bottom">台下传菜口</string>
     <string name="navigation_mode_sidebar">侧边传菜台</string>

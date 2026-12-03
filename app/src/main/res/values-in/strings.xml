@@ -450,10 +450,8 @@
     <string name="home_layout_compact_summary">Status memenuhi seluruh halaman, dengan mode kerja di bagian bawahnya.</string>
     <string name="home_layout_list">Daftar</string>
     <string name="home_layout_list_summary">Status dalam satu baris, dengan tindakan yang diminta di ujungnya.</string>
-    <string name="app_density_title">Ukuran tampilan</string>
-    <string name="app_density_summary">Ukuran tampilan aplikasi ini. Sistem tidak diubah.</string>
-    <string name="app_density_follow_summary">Mengikuti ukuran yang diminta perangkat (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Ukuran tampilan</string>
+    <string name="settings_page_scale_summary">Ukuran tampilan aplikasi ini. Sistem tidak diubah.</string>
     <string name="navigation_mode_auto">Otomatis</string>
     <string name="navigation_mode_bottom">Navigasi bawah</string>
     <string name="navigation_mode_sidebar">Navigasi bilah samping</string>

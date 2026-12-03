@@ -182,118 +182,125 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                     LocalFloatingNavigationInset.current + 32.dp,
             ),
         ) {
-            item(key = "patch") {
-                SettingsCard {
-                    if (kPatchReady && aPatchReady) {
-                        IndicatorSwitchPreference(
-                            title = stringResource(R.string.settings_magic_mount),
-                            summary = stringResource(R.string.settings_magic_mount_summary),
-                            checked = magicMountEnabled,
-                            enabled = magicMountLoaded && !magicMountSaving,
-                            startAction = { SettingsIcon(MiuixIcons.Layers) },
-                            onCheckedChange = { enabled ->
-                                magicMountSaving = true
-                                scope.launch {
-                                    try {
-                                        val success = withContext(Dispatchers.IO) {
-                                            runCatching { setMagicMountEnabled(enabled) }.getOrDefault(false)
+            if ((kPatchReady && aPatchReady) || availability.globalNamespace) {
+                item(key = "mounting") {
+                    SettingsCard {
+                        if (kPatchReady && aPatchReady) {
+                            IndicatorSwitchPreference(
+                                title = stringResource(R.string.settings_magic_mount),
+                                summary = stringResource(R.string.settings_magic_mount_summary),
+                                checked = magicMountEnabled,
+                                enabled = magicMountLoaded && !magicMountSaving,
+                                startAction = { SettingsIcon(MiuixIcons.Layers) },
+                                onCheckedChange = { enabled ->
+                                    magicMountSaving = true
+                                    scope.launch {
+                                        try {
+                                            val success = withContext(Dispatchers.IO) {
+                                                runCatching { setMagicMountEnabled(enabled) }.getOrDefault(false)
+                                            }
+                                            if (success) magicMountEnabled = enabled
+                                            Toast.makeText(
+                                                context,
+                                                if (success) R.string.apm_reboot_to_apply else R.string.failure,
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } finally {
+                                            magicMountSaving = false
                                         }
-                                        if (success) magicMountEnabled = enabled
-                                        Toast.makeText(
-                                            context,
-                                            if (success) R.string.apm_reboot_to_apply else R.string.failure,
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    } finally {
-                                        magicMountSaving = false
                                     }
-                                }
-                            },
-                        )
-                    }
-
-                    if (kPatchReady && aPatchReady) {
-                        ArrowPreference(
-                            title = stringResource(R.string.runtime_safety_title),
-                            summary = stringResource(R.string.runtime_safety_summary),
-                            startAction = { SettingsIcon(MiuixIcons.Lock) },
-                            onClick = { navigator.navigate(RuntimeSafetyScreenDestination) },
-                        )
-                    }
-
-                    if (availability.globalNamespace) {
-                        IndicatorSwitchPreference(
-                            checked = globalNamespaceEnabled,
-                            onCheckedChange = { enabled ->
-                                scope.launch {
-                                    withContext(Dispatchers.IO) {
-                                        setGlobalNamespaceEnabled(
-                                            if (enabled) "1" else "0",
-                                        )
-                                    }
-                                    globalNamespaceEnabled = enabled
-                                }
-                            },
-                            title = stringResource(R.string.settings_global_namespace_mode),
-                            summary = stringResource(R.string.settings_global_namespace_mode_summary),
-                            startAction = {
-                                SettingsIcon(MiuixIcons.All)
-                            },
-                            enabled = namespaceLoaded,
-                        )
-                    }
-
-                    if (availability.selinuxHide) {
-                        val kernelVersion = kernelRuntime?.versionCode
-                        val isGki = kernelRuntime?.isGki ?: false
-                        IndicatorSwitchPreference(
-                            checked = selinuxHideEnabled,
-                            onCheckedChange = { enabled ->
-                                if (!enabled) {
-                                    applySelinuxHide(false)
-                                } else if ((kernelVersion ?: 0) < 510 || !isGki) {
-                                    showSelinuxHideWarning = true
-                                } else {
-                                    applySelinuxHide(true)
-                                }
-                            },
-                            title = stringResource(R.string.settings_selinux_hide),
-                            summary = stringResource(R.string.settings_selinux_hide_summary),
-                            startAction = {
-                                SettingsIcon(MiuixIcons.Lock)
-                            },
-                            enabled = kernelRuntime != null &&
-                                (kernelRuntime?.versionCode ?: 0) >= 419,
-                        )
-                    }
-
-                    if (availability.selinuxMode) {
-                        ArrowPreference(
-                            title = stringResource(R.string.settings_selinux_mode),
-                            summary = stringResource(
-                                R.string.settings_selinux_current_mode,
-                                when (selinuxMode) {
-                                    "Enforcing" ->
-                                        stringResource(R.string.settings_selinux_mode_enforcing)
-                                    "Permissive" ->
-                                        stringResource(R.string.settings_selinux_mode_permissive)
-                                    else ->
-                                        stringResource(R.string.home_selinux_status_unknown)
                                 },
-                            ),
-                            startAction = { SettingsIcon(MiuixIcons.Lock) },
-                            onClick = { showSelinuxModeDialog = true },
-                        )
-                    }
+                            )
+                        }
 
-                    if (availability.resetSuPath) {
-                        ArrowPreference(
-                            title = stringResource(R.string.setting_reset_su_path),
-                            startAction = {
-                                SettingsIcon(MiuixIcons.Edit)
-                            },
-                            onClick = { showResetSuPathDialog = true },
-                        )
+                        if (availability.globalNamespace) {
+                            IndicatorSwitchPreference(
+                                checked = globalNamespaceEnabled,
+                                onCheckedChange = { enabled ->
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            setGlobalNamespaceEnabled(
+                                                if (enabled) "1" else "0",
+                                            )
+                                        }
+                                        globalNamespaceEnabled = enabled
+                                    }
+                                },
+                                title = stringResource(R.string.settings_global_namespace_mode),
+                                summary = stringResource(R.string.settings_global_namespace_mode_summary),
+                                startAction = {
+                                    SettingsIcon(MiuixIcons.All)
+                                },
+                                enabled = namespaceLoaded,
+                            )
+                        }
+                    }
+                }
+            }
+            if ((kPatchReady && aPatchReady) || availability.selinuxHide || availability.selinuxMode || availability.resetSuPath) {
+                item(key = "root_and_security") {
+                    SettingsCard {
+                        if (kPatchReady && aPatchReady) {
+                            ArrowPreference(
+                                title = stringResource(R.string.runtime_safety_title),
+                                summary = stringResource(R.string.runtime_safety_summary),
+                                startAction = { SettingsIcon(MiuixIcons.Lock) },
+                                onClick = { navigator.navigate(RuntimeSafetyScreenDestination) },
+                            )
+                        }
+
+                        if (availability.selinuxHide) {
+                            val kernelVersion = kernelRuntime?.versionCode
+                            val isGki = kernelRuntime?.isGki ?: false
+                            IndicatorSwitchPreference(
+                                checked = selinuxHideEnabled,
+                                onCheckedChange = { enabled ->
+                                    if (!enabled) {
+                                        applySelinuxHide(false)
+                                    } else if ((kernelVersion ?: 0) < 510 || !isGki) {
+                                        showSelinuxHideWarning = true
+                                    } else {
+                                        applySelinuxHide(true)
+                                    }
+                                },
+                                title = stringResource(R.string.settings_selinux_hide),
+                                summary = stringResource(R.string.settings_selinux_hide_summary),
+                                startAction = {
+                                    SettingsIcon(MiuixIcons.Lock)
+                                },
+                                enabled = kernelRuntime != null &&
+                                    (kernelRuntime?.versionCode ?: 0) >= 419,
+                            )
+                        }
+
+                        if (availability.selinuxMode) {
+                            ArrowPreference(
+                                title = stringResource(R.string.settings_selinux_mode),
+                                summary = stringResource(
+                                    R.string.settings_selinux_current_mode,
+                                    when (selinuxMode) {
+                                        "Enforcing" ->
+                                            stringResource(R.string.settings_selinux_mode_enforcing)
+                                        "Permissive" ->
+                                            stringResource(R.string.settings_selinux_mode_permissive)
+                                        else ->
+                                            stringResource(R.string.home_selinux_status_unknown)
+                                    },
+                                ),
+                                startAction = { SettingsIcon(MiuixIcons.Lock) },
+                                onClick = { showSelinuxModeDialog = true },
+                            )
+                        }
+
+                        if (availability.resetSuPath) {
+                            ArrowPreference(
+                                title = stringResource(R.string.setting_reset_su_path),
+                                startAction = {
+                                    SettingsIcon(MiuixIcons.Edit)
+                                },
+                                onClick = { showResetSuPathDialog = true },
+                            )
+                        }
                     }
                 }
             }

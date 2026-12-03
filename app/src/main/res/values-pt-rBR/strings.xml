@@ -452,10 +452,8 @@
     <string name="home_layout_compact_summary">O status por toda a página, com o modo de funcionamento na parte inferior.</string>
     <string name="home_layout_list">Lista</string>
     <string name="home_layout_list_summary">O status como uma linha, com a ação solicitada no final dela.</string>
-    <string name="app_density_title">Tamanho da exibição</string>
-    <string name="app_density_summary">O tamanho com que este app se desenha. O sistema não é alterado.</string>
-    <string name="app_density_follow_summary">O tamanho solicitado pelo dispositivo (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Tamanho da exibição</string>
+    <string name="settings_page_scale_summary">O tamanho com que este app se desenha. O sistema não é alterado.</string>
     <string name="navigation_mode_auto">Automático</string>
     <string name="navigation_mode_bottom">Navegação inferior</string>
     <string name="navigation_mode_sidebar">Navegação lateral</string>

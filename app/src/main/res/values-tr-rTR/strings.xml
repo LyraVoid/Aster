@@ -452,10 +452,8 @@
     <string name="home_layout_compact_summary">Tüm sayfaya yayılan durum, alt kısmında çalışma modu.</string>
     <string name="home_layout_list">Liste</string>
     <string name="home_layout_list_summary">Durum tek satır halinde, sonunda istediği eylemle.</string>
-    <string name="app_density_title">Görüntü boyutu</string>
-    <string name="app_density_summary">Bu uygulamanın kendini çizdiği boyut. Sisteme dokunulmaz.</string>
-    <string name="app_density_follow_summary">Cihazın istediği boyut (%1$d DPI).</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">Görüntü boyutu</string>
+    <string name="settings_page_scale_summary">Bu uygulamanın kendini çizdiği boyut. Sisteme dokunulmaz.</string>
     <string name="navigation_mode_auto">Otomatik</string>
     <string name="navigation_mode_bottom">Alt gezinme</string>
     <string name="navigation_mode_sidebar">Kenar çubuğu gezinmesi</string>

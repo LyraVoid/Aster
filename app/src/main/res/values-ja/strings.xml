@@ -452,10 +452,8 @@
     <string name="home_layout_compact_summary">ページ全体にステータスを表示し、下部に動作モードを表示します。</string>
     <string name="home_layout_list">リスト</string>
     <string name="home_layout_list_summary">ステータスを 1 行で表示し、末尾に必要な操作を表示します。</string>
-    <string name="app_density_title">表示サイズ</string>
-    <string name="app_density_summary">このアプリが描画に使用するサイズです。システムには影響しません。</string>
-    <string name="app_density_follow_summary">デバイスが要求するサイズを使用します（%1$d DPI）。</string>
-    <string name="app_density_value">%1$d DPI</string>
+    <string name="settings_page_scale">表示サイズ</string>
+    <string name="settings_page_scale_summary">このアプリが描画に使用するサイズです。システムには影響しません。</string>
     <string name="navigation_mode_auto">自動</string>
     <string name="navigation_mode_bottom">下部ナビゲーション</string>
     <string name="navigation_mode_sidebar">サイドバーナビゲーション</string>

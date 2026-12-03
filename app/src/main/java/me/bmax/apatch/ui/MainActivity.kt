@@ -1,6 +1,5 @@
 package me.bmax.apatch.ui
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -14,6 +13,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,11 +45,12 @@ import me.bmax.apatch.ui.module.MODULE_SHORTCUT_TOKEN_PARAM
 import me.bmax.apatch.ui.module.ModuleShortcutRequest
 import me.bmax.apatch.ui.module.ModuleShortcutRequests
 import me.bmax.apatch.ui.module.resolveModuleShortcutRequest
-import me.bmax.apatch.ui.shell.AppDensity
 import me.bmax.apatch.ui.shell.AsterAppShell
 import me.bmax.apatch.ui.shell.AsterNavigationCapabilities
 import me.bmax.apatch.ui.shell.AsterNavigationTransitions
 import me.bmax.apatch.ui.shell.PrimaryDestination
+import me.bmax.apatch.ui.shell.migratePageScale
+import me.bmax.apatch.ui.shell.rememberPageScale
 import me.bmax.apatch.ui.theme.APatchTheme
 import me.bmax.apatch.ui.theme.LocalThemeModeState
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
@@ -72,15 +74,6 @@ class MainActivity : AppCompatActivity() {
 
     private var isLoading = true
 
-    /**
-     * The size the app draws itself in is carried on the Context, so it has to be in place before
-     * the window is: whatever the appearance page chose is applied here, and leaving it alone
-     * leaves the device's own density alone with it.
-     */
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppDensity.wrap(newBase))
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen().setKeepOnScreenCondition { isLoading }
@@ -91,10 +84,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         super.onCreate(savedInstanceState)
+        migratePageScale(resources.configuration.densityDpi)
         handleModuleShortcut(intent)
         handleExternalFile(intent)
 
         setContent {
+            val density = LocalDensity.current
+            val scale by rememberPageScale()
+            val scaledDensity = remember(density, scale) { Density(density.density * scale, density.fontScale) }
             APatchTheme {
                 val isDark = LocalThemeModeState.current.isDark
                 val navController = rememberNavController()
@@ -125,6 +122,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 CompositionLocalProvider(
+                    LocalDensity provides scaledDensity,
                     LocalHomeWallpaperViewModel provides homeWallpaperViewModel,
                     LocalSnackbarHost provides snackBarHostState,
                 ) {
