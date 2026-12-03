@@ -33,6 +33,8 @@ import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.settings.resolveSettingsFeatureAvailability
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.util.getKernelVersionCode
 import me.bmax.apatch.util.getSELinuxMode
 import me.bmax.apatch.util.isGkiKernel
@@ -156,12 +158,14 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     }
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings_section_kernel,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 navigator = navigator,
             )
         },
@@ -169,6 +173,7 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

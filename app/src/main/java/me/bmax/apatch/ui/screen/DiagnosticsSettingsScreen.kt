@@ -34,6 +34,8 @@ import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.settings.resolveSettingsFeatureAvailability
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.util.getBugreportFile
 import me.bmax.apatch.util.outputStream
 import me.bmax.apatch.util.ui.LocalSnackbarHost
@@ -101,12 +103,14 @@ fun DiagnosticsSettingsScreen(navigator: DestinationsNavigator) {
     }
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings_section_diagnostics,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 navigator = navigator,
             )
         },
@@ -114,6 +118,7 @@ fun DiagnosticsSettingsScreen(navigator: DestinationsNavigator) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

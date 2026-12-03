@@ -38,6 +38,8 @@ import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.home.HomeUpdateState
 import me.bmax.apatch.ui.home.HomeViewModel
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -111,12 +113,14 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
     )
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings_section_general,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 navigator = navigator,
             )
         },
@@ -124,6 +128,7 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

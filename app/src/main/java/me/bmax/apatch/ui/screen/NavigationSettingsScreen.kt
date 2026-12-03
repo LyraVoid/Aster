@@ -28,6 +28,8 @@ import me.bmax.apatch.ui.shell.rememberVisualFlag
 import me.bmax.apatch.ui.shell.setNavigationMode
 import me.bmax.apatch.ui.shell.setVisualFlag
 import me.bmax.apatch.ui.theme.label
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -63,12 +65,14 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
     var showNavigationModeDialog by rememberSaveable { mutableStateOf(false) }
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings_section_navigation,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 navigator = navigator,
             )
         },
@@ -76,6 +80,7 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

@@ -138,6 +138,10 @@ import me.bmax.apatch.ui.shell.rememberGlobalLayout
 import me.bmax.apatch.ui.shell.rememberHomeLayout
 import me.bmax.apatch.ui.theme.LocalThemeModeState
 import me.bmax.apatch.ui.theme.WallpaperColorTheme
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.ui.theme.rememberWallpaperColorThemeState
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
 import me.bmax.apatch.util.Version
@@ -156,6 +160,7 @@ import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import top.yukonga.miuix.kmp.icon.extended.Back
@@ -367,10 +372,12 @@ fun HomeScreen(navigator: DestinationsNavigator) {
             )
         } else {
             val scrollBehavior = MiuixScrollBehavior()
+            val backdrop = rememberMiuixBackdrop()
 
             Scaffold(
                 topBar = {
                     HomeTopBar(
+                        backdrop = backdrop,
                         scrollBehavior = scrollBehavior,
                         canReboot = state.capability.rootAccess == RootAccessProbeState.AVAILABLE,
                         canUninstall = canUninstall,
@@ -406,10 +413,11 @@ fun HomeScreen(navigator: DestinationsNavigator) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .miuixBackdropLayer(backdrop)
                         .overScrollVertical()
                         .nestedScroll(scrollBehavior.nestedScrollConnection)
                         .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .padding(bottom = me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1160,6 +1168,7 @@ private fun rememberHomeTitle(): String {
 
 @Composable
 private fun HomeTopBar(
+    backdrop: LayerBackdrop?,
     scrollBehavior: ScrollBehavior,
     canReboot: Boolean,
     canUninstall: Boolean,
@@ -1213,6 +1222,8 @@ private fun HomeTopBar(
     }
 
     TopAppBar(
+        modifier = Modifier.miuixBlur(backdrop),
+        color = miuixBarColor(backdrop),
         title = title,
         scrollBehavior = scrollBehavior,
         actions = actions,

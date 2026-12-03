@@ -34,6 +34,8 @@ import kotlinx.coroutines.withContext
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.IndicatorSwitch
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.util.RuntimeSafetyClient
 import org.json.JSONObject
 import top.yukonga.miuix.kmp.basic.Button
@@ -111,12 +113,19 @@ fun RuntimeSafetyScreen(navigator: DestinationsNavigator) {
         if (phase in listOf("preview", "trial", "recovery_failed")) listState.animateScrollToItem(1)
     }
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
     Scaffold(topBar = {
-        SettingsTopBar(title = R.string.runtime_safety_title, scrollBehavior = scrollBehavior, navigator = navigator)
+        SettingsTopBar(
+            title = R.string.runtime_safety_title,
+            scrollBehavior = scrollBehavior,
+            navigator = navigator,
+            backdrop = backdrop,
+        )
     }) { innerPadding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().overScrollVertical().nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = Modifier.fillMaxSize().miuixBackdropLayer(backdrop)
+                .overScrollVertical().nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(top = innerPadding.calculateTopPadding() + 12.dp,
                 bottom = innerPadding.calculateBottomPadding() + LocalFloatingNavigationInset.current + 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

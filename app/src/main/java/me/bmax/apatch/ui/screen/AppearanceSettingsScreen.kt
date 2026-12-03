@@ -48,7 +48,9 @@ import me.bmax.apatch.ui.theme.CustomFont
 import me.bmax.apatch.ui.theme.SystemDynamicColorKey
 import me.bmax.apatch.ui.theme.displayName
 import me.bmax.apatch.ui.theme.label
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
 import me.bmax.apatch.ui.theme.refreshTheme
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.ui.theme.rememberThemeColorSchemeState
 import me.bmax.apatch.ui.theme.rememberWallpaperColorThemeState
 import me.bmax.apatch.ui.theme.themeColorSourceOf
@@ -165,12 +167,14 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
     ).label
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings_section_appearance,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
                 navigator = navigator,
             )
         },
@@ -178,6 +182,7 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

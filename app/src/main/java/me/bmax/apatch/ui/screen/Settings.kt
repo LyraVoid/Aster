@@ -31,6 +31,8 @@ import me.bmax.apatch.ui.shell.rememberVisualFlag
 import me.bmax.apatch.ui.theme.SystemDynamicColorKey
 import me.bmax.apatch.ui.theme.displayName
 import me.bmax.apatch.ui.theme.label
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.ui.theme.rememberThemeColorSchemeState
 import me.bmax.apatch.ui.theme.rememberWallpaperColorThemeState
 import me.bmax.apatch.ui.theme.themeColorSourceOf
@@ -83,18 +85,21 @@ fun SettingScreen(navigator: DestinationsNavigator) {
     val languageSummary = rememberApplicationLanguageLabel()
 
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
 
     Scaffold(
         topBar = {
             SettingsTopBar(
                 title = R.string.settings,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

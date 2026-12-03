@@ -50,6 +50,8 @@ import me.bmax.apatch.ui.component.IndicatorSwitchPreference
 import me.bmax.apatch.ui.component.MarkdownContent
 import me.bmax.apatch.ui.home.HomeUpdateState
 import me.bmax.apatch.ui.theme.CustomFont
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -61,6 +63,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.FileDownloads
@@ -112,8 +115,11 @@ internal fun SettingsTopBar(
     @StringRes title: Int,
     scrollBehavior: ScrollBehavior,
     navigator: DestinationsNavigator? = null,
+    backdrop: LayerBackdrop? = null,
 ) {
     TopAppBar(
+        modifier = Modifier.miuixBlur(backdrop),
+        color = miuixBarColor(backdrop),
         title = stringResource(title),
         scrollBehavior = scrollBehavior,
         navigationIcon = {

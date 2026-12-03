@@ -34,13 +34,19 @@ internal fun rememberMiuixBackdrop(
 internal fun Modifier.miuixBackdropLayer(backdrop: LayerBackdrop?): Modifier =
     backdrop?.let { layerBackdrop(it) } ?: this
 
+// A bar that blurs has to stop painting its own fill, or the fill covers the blur.
+@Composable
+internal fun miuixBarColor(backdrop: LayerBackdrop?): Color =
+    if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface
+
 @Composable
 internal fun Modifier.miuixBlur(
     backdrop: LayerBackdrop?,
     enabled: Boolean = true,
-    blurRadius: Float = 25f,
+    blurRadius: Float = 30f,
     shape: Shape = RectangleShape,
-    blendColor: Color = MiuixTheme.colorScheme.surface.copy(alpha = 0.8f),
+    blendColor: Color = MiuixTheme.colorScheme.surface,
+    blendAlpha: Float = 0.5f,
 ): Modifier {
     if (!enabled || backdrop == null) return this
     return this.then(
@@ -49,7 +55,7 @@ internal fun Modifier.miuixBlur(
             shape = shape,
             blurRadius = blurRadius,
             colors = BlurColors(
-                blendColors = listOf(BlendColorEntry(color = blendColor)),
+                blendColors = listOf(BlendColorEntry(color = blendColor.copy(alpha = blendAlpha))),
             ),
         ),
     )
