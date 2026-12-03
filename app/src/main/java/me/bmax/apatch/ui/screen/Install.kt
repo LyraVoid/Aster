@@ -59,7 +59,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.Properties
-import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 enum class MODULE_TYPE {
@@ -256,24 +255,31 @@ fun isUriAccessible(context: Context, uri: Uri): Boolean {
 }
 
 
-fun extractModuleId(context: Context, uri: Uri): String? {
+fun extractModuleId(context: Context, uri: Uri): String? = readModuleProperties(context, uri)?.getProperty("id")
+
+internal fun readModuleProperties(context: Context, uri: Uri): Properties? {
     if (uri == Uri.EMPTY) return null
 
-    context.contentResolver.openInputStream(uri)?.use { inputStream ->
-        ZipInputStream(inputStream).use { zip ->
-            var entry: ZipEntry?
+    return context.contentResolver.openInputStream(uri)?.use(::readModuleProperties)
+}
 
-            while (zip.nextEntry.also { entry = it } != null) {
-                if (entry?.name == "module.prop") {
-                    val prop = Properties()
-                    prop.load(zip)
-                    return prop.getProperty("id")
+internal fun readModuleProperties(input: java.io.InputStream): Properties? {
+    ZipInputStream(input).use { zip ->
+        while (true) {
+            val entry = zip.nextEntry ?: return null
+            if (!entry.isDirectory && entry.name == "module.prop") {
+                val bytes = ByteArray(64 * 1024 + 1)
+                var size = 0
+                while (size < bytes.size) {
+                    val count = zip.read(bytes, size, bytes.size - size)
+                    if (count < 0) break
+                    size += count
                 }
+                if (size == bytes.size) return null
+                return Properties().apply { load(bytes.inputStream(0, size)) }
             }
         }
     }
-
-    return null
 }
 
 suspend fun getModuleIdFromUri(context: Context, uri: Uri): String? {
