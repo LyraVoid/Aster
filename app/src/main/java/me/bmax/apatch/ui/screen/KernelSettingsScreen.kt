@@ -301,8 +301,8 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                                 startAction = {
                                     SettingsIcon(MiuixIcons.Lock)
                                 },
-                                enabled = kernelRuntime != null &&
-                                    (kernelRuntime?.versionCode ?: 0) >= 419,
+                                enabled = (kernelRuntime?.versionCode ?: 0) >= 419 ||
+                                    selinuxHideEnabled,
                             )
                         }
 
