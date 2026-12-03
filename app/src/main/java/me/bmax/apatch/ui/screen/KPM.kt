@@ -9,11 +9,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,11 +35,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
@@ -59,12 +65,17 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.MissingLayerNotice
 import me.bmax.apatch.ui.component.LoadingDialogHandle
-import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
+import me.bmax.apatch.ui.component.rememberWindowConfirmDialog
 import me.bmax.apatch.ui.install.rememberModuleInstallConfirm
 import me.bmax.apatch.ui.kernelmodule.KPModuleContentState
 import me.bmax.apatch.ui.kernelmodule.resolveKPModuleContentState
 import me.bmax.apatch.ui.shell.LocalAsterCapabilities
+import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
+import me.bmax.apatch.ui.theme.miuixBackdropLayer
+import me.bmax.apatch.ui.theme.miuixBarColor
+import me.bmax.apatch.ui.theme.miuixBlur
+import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
 import me.bmax.apatch.ui.viewmodel.KPModel
 import me.bmax.apatch.ui.viewmodel.KPModuleViewModel
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
@@ -75,16 +86,17 @@ import me.bmax.apatch.util.writeTo
 import org.ini4j.Ini
 import java.io.IOException
 import java.io.StringReader
-import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.SearchBar
@@ -92,15 +104,24 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Import
-import top.yukonga.miuix.kmp.icon.extended.Layers
-import top.yukonga.miuix.kmp.icon.extended.Store
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.overlay.OverlayListPopup
+import top.yukonga.miuix.kmp.icon.extended.Download
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.window.WindowListPopup
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.text.font.FontWeight
 
 private const val TAG = "KernelPatchModule"
 
@@ -132,10 +153,25 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
     val modules = viewModel.moduleList
     val context = LocalContext.current
     val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBackdrop()
     val moduleListState = rememberLazyListState()
     val loadingDialog = rememberLoadingDialog()
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var fabVisible by remember { mutableStateOf(true) }
+
+    LaunchedEffect(moduleListState) {
+        var lastIndex = 0
+        var lastOffset = 0
+        snapshotFlow {
+            moduleListState.firstVisibleItemIndex to moduleListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            fabVisible = !(index > lastIndex || (index == lastIndex && offset > lastOffset))
+            lastIndex = index
+            lastOffset = offset
+            if (!fabVisible) fabMenuExpanded = false
+        }
+    }
 
     val moduleLoad = stringResource(R.string.kpm_load)
     val moduleInstall = stringResource(R.string.kpm_install)
@@ -202,9 +238,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
         topBar = {
             KPModuleTopBar(
                 onOpenStore = { navigator.navigate(OnlineModuleScreenDestination(MODULE_TYPE.KPM)) },
-                moduleCount = modules.size,
-                loadedCount = modules.count { it.loaded },
-                isLoadingInitial = viewModel.isRefreshing && modules.isEmpty(),
                 searchText = viewModel.search,
                 searchExpanded = searchExpanded,
                 onSearchTextChange = { viewModel.search = it },
@@ -215,21 +248,27 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
                     }
                 },
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         floatingActionButton = {
-            Box(Modifier.padding(bottom = me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current)) {
-            KPModuleFabMenu(
-                expanded = fabMenuExpanded,
-                onExpandedChange = { fabMenuExpanded = it },
-                onEmbed = {
-                    navigator.navigate(
-                        PatchesDestination(PatchesViewModel.PatchMode.PATCH_AND_INSTALL),
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = scaleIn(initialScale = 0.6f, animationSpec = spring(0.75f, 420f)) + fadeIn(tween(120)),
+                exit = scaleOut(targetScale = 0.9f, animationSpec = tween(180, easing = FastOutSlowInEasing)) +
+                    fadeOut(tween(280, easing = LinearOutSlowInEasing)),
+            ) {
+                Box(Modifier.padding(bottom = LocalFloatingNavigationInset.current + 16.dp)) {
+                    KPModuleFabMenu(
+                        expanded = fabMenuExpanded,
+                        onExpandedChange = { fabMenuExpanded = it },
+                        onEmbed = {
+                            navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.PATCH_AND_INSTALL))
+                        },
+                        onInstall = launchInstallPicker,
+                        onLoad = launchLoadPicker,
                     )
-                },
-                onInstall = launchInstallPicker,
-                onLoad = launchLoadPicker,
-            )
+                }
             }
         },
     ) { innerPadding ->
@@ -239,6 +278,7 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             listState = moduleListState,
             contentPadding = innerPadding,
             scrollBehavior = scrollBehavior,
+            backdrop = backdrop,
         )
     }
 }
@@ -246,27 +286,23 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
 @Composable
 private fun KPModuleTopBar(
     onOpenStore: () -> Unit,
-    moduleCount: Int,
-    loadedCount: Int,
-    isLoadingInitial: Boolean,
     searchText: String,
     searchExpanded: Boolean,
     onSearchTextChange: (String) -> Unit,
     onSearchExpandedChange: (Boolean) -> Unit,
     scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
 ) {
     TopAppBar(
+        modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f),
+        color = miuixBarColor(backdrop),
         title = stringResource(R.string.kpm),
-        subtitle = if (isLoadingInitial) {
-            ""
-        } else {
-            stringResource(R.string.kpm_module_summary, moduleCount, loadedCount)
-        },
         scrollBehavior = scrollBehavior,
         actions = {
             IconButton(onClick = onOpenStore) {
                 Icon(
-                    imageVector = MiuixIcons.Store,
+                    imageVector = MiuixIcons.Download,
+                    tint = MiuixTheme.colorScheme.onSurface,
                     contentDescription = stringResource(R.string.online_module_title),
                 )
             }
@@ -282,6 +318,7 @@ private fun KPModuleTopBar(
                         onQueryChange = onSearchTextChange,
                         onSearch = { onSearchExpandedChange(false) },
                         expanded = searchExpanded,
+                        label = stringResource(R.string.search_modules),
                         onExpandedChange = onSearchExpandedChange,
                     )
                 },
@@ -303,7 +340,7 @@ private fun KPModuleFabMenu(
 ) {
     Box {
         FloatingActionButton(
-            onClick = { onExpandedChange(true) },
+            onClick = { onExpandedChange(!expanded) },
             containerColor = MiuixTheme.colorScheme.primary,
         ) {
             Icon(
@@ -313,36 +350,30 @@ private fun KPModuleFabMenu(
             )
         }
 
-        OverlayListPopup(
+        WindowListPopup(
             show = expanded,
+            popupPositionProvider = remember { ListPopupDefaults.dropdownPositionProvider(horizontalMargin = 12.dp) },
             alignment = PopupPositionProvider.Align.TopEnd,
             onDismissRequest = { onExpandedChange(false) },
         ) {
             ListPopupColumn {
-                KPModuleMenuItem(
-                    icon = MiuixIcons.Layers,
-                    text = stringResource(R.string.kpm_embed),
-                    onClick = {
-                        onExpandedChange(false)
-                        onEmbed()
-                    },
-                )
-                KPModuleMenuItem(
-                    icon = MiuixIcons.Add,
-                    text = stringResource(R.string.kpm_install),
-                    onClick = {
-                        onExpandedChange(false)
-                        onInstall()
-                    },
-                )
-                KPModuleMenuItem(
-                    icon = MiuixIcons.Import,
-                    text = stringResource(R.string.kpm_load),
-                    onClick = {
-                        onExpandedChange(false)
-                        onLoad()
-                    },
-                )
+                val options = listOf(R.string.kpm_embed to onEmbed, R.string.kpm_install to onInstall, R.string.kpm_load to onLoad)
+                options.forEachIndexed { index, (label, action) ->
+                    Text(
+                        text = stringResource(label),
+                        modifier = Modifier.clickable {
+                            onExpandedChange(false)
+                            action()
+                        }.padding(
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = if (index == 0) 20.dp else 12.dp,
+                            bottom = if (index == options.lastIndex) 20.dp else 12.dp,
+                        ),
+                        fontSize = MiuixTheme.textStyles.body1.fontSize,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
         }
     }
@@ -355,6 +386,7 @@ private fun KPModuleList(
     listState: LazyListState,
     contentPadding: PaddingValues,
     scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
 ) {
     val moduleTitle = stringResource(R.string.kpm)
     val unloadConfirm = stringResource(R.string.kpm_unload_confirm)
@@ -374,7 +406,7 @@ private fun KPModuleList(
     )
 
     val context = LocalContext.current
-    val confirmDialog = rememberConfirmDialog()
+    val confirmDialog = rememberWindowConfirmDialog()
     val loadingDialog = rememberLoadingDialog()
     val dialogScope = rememberCoroutineScope()
     var controlTarget by remember { mutableStateOf<KPModel.KPMInfo?>(null) }
@@ -393,6 +425,9 @@ private fun KPModuleList(
             Toast.LENGTH_SHORT,
         ).show()
     }
+
+    val layoutDirection = LocalLayoutDirection.current
+    val searchBarMargin = SearchBarDefaults.InsideMargin.width
 
     controlTarget?.let { target ->
         KPMControlDialog(
@@ -465,15 +500,17 @@ private fun KPModuleList(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .miuixBackdropLayer(backdrop)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             state = listState,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(
-                top = contentPadding.calculateTopPadding() + 8.dp,
-                bottom = contentPadding.calculateBottomPadding() + me.bmax.apatch.ui.shell.LocalFloatingNavigationInset.current + 96.dp,
-                start = 4.dp,
-                end = 4.dp,
+                top = contentPadding.calculateTopPadding() + 12.dp,
+                bottom = contentPadding.calculateBottomPadding() +
+                    LocalFloatingNavigationInset.current + 16.dp,
+                start = contentPadding.calculateStartPadding(layoutDirection) + searchBarMargin,
+                end = contentPadding.calculateEndPadding(layoutDirection) + searchBarMargin,
             ),
         ) {
             if (viewModel.hasLoadError && modules.isNotEmpty()) {
@@ -489,7 +526,9 @@ private fun KPModuleList(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            KPModuleLoadingState()
+                            if (!viewModel.isRefreshing) {
+                                Text(text = stringResource(R.string.apm_loading), textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -513,9 +552,9 @@ private fun KPModuleList(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            KPModuleEmptyState(
-                                isSearching = contentState == KPModuleContentState.EMPTY_SEARCH,
-                            )
+                            if (!viewModel.isRefreshing) {
+                                Text(text = stringResource(R.string.kpm_apm_empty), textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -634,7 +673,7 @@ fun KPMControlDialog(
 ) {
     val controlParam = rememberTextFieldState()
 
-    OverlayDialog(
+    WindowDialog(
         show = show,
         title = stringResource(R.string.kpm_control_dialog_title),
         summary = stringResource(R.string.kpm_control_dialog_content),
@@ -647,17 +686,18 @@ fun KPMControlDialog(
                 label = stringResource(R.string.kpm_control_paramters),
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 TextButton(
                     text = stringResource(android.R.string.cancel),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 )
-                Button(
+                TextButton(
+                    text = stringResource(android.R.string.ok),
                     onClick = {
                         val param = controlParam.text.toString()
                         onDismiss()
@@ -665,12 +705,9 @@ fun KPMControlDialog(
                     },
                     enabled = controlParam.text.isNotBlank(),
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
             }
         }
     }
 }
-
