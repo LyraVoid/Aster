@@ -103,9 +103,8 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 12.dp,
-                bottom = innerPadding.calculateBottomPadding() +
-                    LocalFloatingNavigationInset.current + 32.dp,
+                top = innerPadding.calculateTopPadding() + 16.dp,
+                bottom = maxOf(innerPadding.calculateBottomPadding(), LocalFloatingNavigationInset.current) + 16.dp,
             ),
         ) {
             item(key = "subjects") {
@@ -151,11 +150,6 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                         startAction = { SettingsIcon(MiuixIcons.Report) },
                         onClick = { navigator.navigate(DiagnosticsSettingsScreenDestination) },
                     )
-                }
-            }
-
-            item(key = "about") {
-                SettingsCard {
                     ArrowPreference(
                         title = stringResource(R.string.about),
                         startAction = { SettingsIcon(MiuixIcons.Info) },

@@ -39,7 +39,7 @@ import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.Sidebar
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -174,7 +174,7 @@ fun NavigationSettingsScreen(navigator: DestinationsNavigator) {
             }
         }
 
-        OverlayDialog(
+        WindowDialog(
             show = showNavigationModeDialog,
             title = stringResource(R.string.navigation_mode_title),
             onDismissRequest = { showNavigationModeDialog = false },

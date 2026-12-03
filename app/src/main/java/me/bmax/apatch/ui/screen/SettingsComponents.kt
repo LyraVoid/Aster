@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -70,6 +68,7 @@ import top.yukonga.miuix.kmp.icon.extended.FileDownloads
 import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -92,10 +91,7 @@ internal fun SettingsSectionCard(
 @Composable
 internal fun SettingsCard(content: @Composable () -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
     ) {
         content()
     }
@@ -118,7 +114,7 @@ internal fun SettingsTopBar(
     backdrop: LayerBackdrop? = null,
 ) {
     TopAppBar(
-        modifier = Modifier.miuixBlur(backdrop),
+        modifier = Modifier.miuixBlur(backdrop, blurRadius = 25f, blendAlpha = 0.8f),
         color = miuixBarColor(backdrop),
         title = stringResource(title),
         scrollBehavior = scrollBehavior,
@@ -140,10 +136,9 @@ internal fun SettingsIcon(icon: ImageVector) {
     Icon(
         imageVector = icon,
         contentDescription = null,
-        modifier = Modifier.size(22.dp),
-        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        modifier = Modifier.padding(end = 6.dp),
+        tint = MiuixTheme.colorScheme.onBackground,
     )
-    Spacer(Modifier.width(12.dp))
 }
 
 /**
@@ -235,7 +230,7 @@ internal fun LanguageDialog(
     val languageValues = stringArrayResource(R.array.languages_values)
     val selectedTag = AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag()
 
-    OverlayDialog(
+    WindowDialog(
         show = show,
         title = stringResource(R.string.settings_app_language),
         onDismissRequest = onDismiss,
@@ -477,7 +472,7 @@ internal fun FontDialog(
     val context = LocalContext.current
     val font = CustomFont.state
 
-    OverlayDialog(
+    WindowDialog(
         show = show,
         title = stringResource(R.string.settings_font),
         onDismissRequest = onDismiss,
@@ -530,7 +525,7 @@ internal fun ResetSUPathDialog(
         }
     }
 
-    OverlayDialog(
+    WindowDialog(
         show = show,
         title = stringResource(R.string.setting_reset_su_path),
         onDismissRequest = onDismiss,
@@ -579,7 +574,7 @@ internal fun SelinuxModeDialog(
     var selectedMode by remember(show, currentMode) { mutableStateOf(currentMode) }
     var showConfirmation by remember(show) { mutableStateOf(false) }
 
-    OverlayDialog(
+    WindowDialog(
         show = show && !showConfirmation,
         title = stringResource(R.string.settings_selinux_mode),
         onDismissRequest = onDismiss,
@@ -619,7 +614,7 @@ internal fun SelinuxModeDialog(
         }
     }
 
-    OverlayDialog(
+    WindowDialog(
         show = show && showConfirmation,
         title = stringResource(R.string.settings_selinux_mode),
         onDismissRequest = { showConfirmation = false },
@@ -668,7 +663,7 @@ internal fun SelinuxHideWarningDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    OverlayDialog(
+    WindowDialog(
         show = show,
         title = stringResource(R.string.settings_selinux_hide_warning_title),
         onDismissRequest = onDismiss,
