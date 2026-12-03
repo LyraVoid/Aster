@@ -11,6 +11,17 @@ import java.nio.channels.OverlappingFileLockException
 class PackageConfigStorageTest {
     @get:Rule val temp = TemporaryFolder()
 
+    @Test fun initializationWritesHeaderWithoutReplacingExistingGrants() {
+        val file = File(temp.root, "package_config")
+        val header = "pkg,exclude,allow,uid,to_uid,sctx\n"
+        PkgConfig.initializeConfig(file)
+        assertEquals(header, file.readText())
+        val grant = "com.example.app,0,1,10001,0,u:r:init:s0\n"
+        file.appendText(grant)
+        PkgConfig.initializeConfig(file)
+        assertEquals(header + grant, file.readText())
+    }
+
     @Test fun atomicReplacementPreservesReadersAndSupportsEmptyList() {
         val file = temp.newFile("package_config")
         file.writeText("old configuration")

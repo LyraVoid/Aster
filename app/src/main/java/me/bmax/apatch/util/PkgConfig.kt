@@ -15,6 +15,14 @@ object PkgConfig {
 
     private const val CSV_HEADER = "pkg,exclude,allow,uid,to_uid,sctx"
 
+    internal fun initializeConfig(file: File) {
+        synchronized(PkgConfig.javaClass) {
+            PackageConfigStorage.withLock(file) {
+                if (file.length() == 0L) PackageConfigStorage.writeAtomically(file, "$CSV_HEADER\n")
+            }
+        }
+    }
+
     @Immutable
     @Parcelize
     @Keep

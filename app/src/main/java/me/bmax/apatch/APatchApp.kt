@@ -29,6 +29,7 @@ import me.bmax.apatch.util.SuUnavailableException
 import me.bmax.apatch.util.ApdVersionResult
 import me.bmax.apatch.util.InstalledApdState
 import me.bmax.apatch.util.LauncherIconUtils
+import me.bmax.apatch.util.PkgConfig
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getRootShell
 import me.bmax.apatch.util.prepareRootServiceJar
@@ -170,6 +171,13 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
             _apStateLiveData.value = State.ANDROIDPATCH_INSTALLING
             val nativeDir = apApp.applicationInfo.nativeLibraryDir
 
+            try {
+                RootIo.withRootBlocking { PkgConfig.initializeConfig(File(PACKAGE_CONFIG_FILE)) }
+            } catch (error: Exception) {
+                Log.e(TAG, "Cannot initialize package configuration", error)
+                _apStateLiveData.postValue(state)
+                return
+            }
             Natives.resetSuPath(LEGACY_SU_PATH)
 
             val cmds = arrayOf(
@@ -193,7 +201,6 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
 
 
 
-                "touch $PACKAGE_CONFIG_FILE",
                 "touch $SU_PATH_FILE",
                 "[ -s $SU_PATH_FILE ] || echo $LEGACY_SU_PATH > $SU_PATH_FILE",
                 "echo ${Version.getManagerVersion().second} > $APATCH_VERSION_PATH",
