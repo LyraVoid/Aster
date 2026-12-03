@@ -39,6 +39,8 @@
     <string name="apatch_version">版本：%s</string>
     <string name="apm_overlay_fs_not_available">裝置核心停用了 OverlayFS，你無法使用模組功能!</string>
     <string name="kpm_version">版本</string>
+    <string name="kpm_update_available">有可用更新：%1$s</string>
+    <string name="kpm_update_confirm">要將 %1$s 更新到 %2$s 嗎？</string>
     <string name="su_refresh">重新整理</string>
     <string name="su_sort">排序</string>
     <string name="su_sort_name">依名稱排序</string>
@@ -97,6 +99,8 @@
     <string name="apatch_version_update">版本：%1$s → %2$s</string>
     <string name="home_working">運作中</string>
     <string name="apm_empty">尚未安裝模組</string>
+    <string name="apm_loading">載入中…</string>
+    <string name="apm_search_count">找到 %d 個模組</string>
     <string name="kpm_load">匯入</string>
     <string name="apm_update">更新</string>
     <string name="home_kernel">核心版本</string>
@@ -153,6 +157,8 @@
     <string name="settings_section_kernel">核心</string>
     <string name="settings_section_general">一般</string>
     <string name="settings_section_diagnostics">診斷</string>
+    <string name="settings_section_app_behavior">應用程式行為</string>
+    <string name="settings_section_app_behavior_summary">更新、模組安裝與操作</string>
     <string name="patch">修補</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 工作階段將會全域掛載命名空間</string>
     <string name="settings_global_namespace_mode">全域命名空間模式</string>
@@ -163,7 +169,7 @@
     <string name="home_ap_cando_reboot">重新啟動</string>
     <string name="patch_config_title">補丁</string>
     <string name="patch_mode_patch_and_install">模式：更新</string>
-    <string name="patch_select_bootimg_btn">選擇 Boot 镜像</string>
+    <string name="patch_select_bootimg_btn">選擇 Boot 鏡像</string>
     <string name="patch_embed_kpm_btn">嵌入核心模組</string>
     <string name="patch_start_patch_btn">開始</string>
     <string name="patch_item_error">！！錯誤！！</string>
@@ -365,6 +371,8 @@
     <string name="home_layout_list_summary">狀態排成一列，動作按鈕放在列末。</string>
     <string name="settings_page_scale">顯示大小</string>
     <string name="settings_page_scale_summary">只改本應用程式畫出來的大小，系統不動。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">自動適應</string>
     <string name="navigation_mode_bottom">底部導覽</string>
     <string name="navigation_mode_sidebar">側欄導覽</string>
@@ -435,6 +443,7 @@
     <string name="online_module_default_repo_summary">隨管理器內建</string>
     <string name="online_module_load_error">無法讀取模組清單</string>
     <string name="online_module_download">下載</string>
+    <string name="module_download_failed">無法下載模組</string>
     <string name="online_module_download_start">正在下載 %1$s</string>
     <string name="online_module_download_install">下載並安裝</string>
 
@@ -598,6 +607,8 @@
     <string name="settings_selinux_current_mode">目前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux 會強制執行所有存取規則</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux 僅記錄違規行為，不會阻擋存取</string>
+    <string name="msg_selinux_permissive_warning">切換到寬鬆模式將關閉 SELinux 強制檢查，違規只會被記錄、不會被拒絕。要繼續嗎？</string>
+    <string name="msg_selinux_enforcing_confirm">切換到強制模式？SELinux 將完整套用存取規則並拒絕未授權的存取。</string>
     <string name="mode_select_page_ota_url">從線上 OTA 連結擷取並修補</string>
     <string name="patch_ota_dialog_title">線上 OTA 擷取並修補</string>
     <string name="patch_ota_url_label">OTA 連結</string>
@@ -606,4 +617,11 @@
     <string name="patch_ota_patching">正在修補…</string>
     <string name="patch_ota_extract_action">開始修補</string>
     <string name="patch_ota_done">修補完成</string>
+    <string name="mode_install_method_select_file_summary">手動選擇要修補的 Boot 鏡像檔</string>
+    <string name="mode_install_method_direct_install_summary">修補目前的 boot 分割區並直接安裝</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新後安裝到未啟用的槽位</string>
+    <string name="action_start_install">開始執行</string>
+    <string name="action_select_file">選擇檔案</string>
+    <string name="mode_install_method_ota_url_summary">從線上 OTA 連結擷取 Boot 鏡像並直接修補</string>
+    <string name="action_enter_ota_url">輸入 OTA 連結</string>
 </resources>

@@ -39,6 +39,8 @@
     <string name="kpm_unload_confirm">Gỡ bỏ mô-đun %s?</string>
     <string name="kpm_apm_empty">Không có mô-đun nào được tải</string>
     <string name="kpm_version">Phiên bản</string>
+    <string name="kpm_update_available">Có bản cập nhật: %1$s</string>
+    <string name="kpm_update_confirm">Cập nhật %1$s lên %2$s?</string>
     <string name="kpm_license">Giấy phép</string>
     <string name="kpm_load">Tải</string>
     <string name="kpm_unload">Dỡ bỏ</string>
@@ -48,6 +50,8 @@
     <string name="kpm_args">Tham số</string>
     <string name="apm_failed_to_disable">Không thể tắt mô-đun %s</string>
     <string name="apm_empty">Không có module nào được cài đặt</string>
+    <string name="apm_loading">Đang tải…</string>
+    <string name="apm_search_count">Tìm thấy %d mô-đun</string>
     <string name="apm_remove">Gỡ cài đặt</string>
     <string name="apm_install">Cài đặt</string>
     <string name="apm_uninstall_confirm">Gỡ cài đặt mô-đun %s?</string>
@@ -240,6 +244,8 @@
     <string name="settings_section_kernel">Nhân (Kernel)</string>
     <string name="settings_section_general">Chung</string>
     <string name="settings_section_diagnostics">Chẩn đoán</string>
+    <string name="settings_section_app_behavior">Hành vi ứng dụng</string>
+    <string name="settings_section_app_behavior_summary">Cập nhật, cài đặt mô-đun và thao tác</string>
     <string name="log_save_failed">Không thể lưu nhật ký</string>
     <string name="home_layer_update">%s có bản cập nhật</string>
     <string name="home_install_kernel_patch">Cài đặt KernelPatch</string>
@@ -454,6 +460,8 @@
     <string name="home_layout_list_summary">Trạng thái dưới dạng một hàng, với thao tác cần thực hiện ở cuối hàng.</string>
     <string name="settings_page_scale">Kích thước hiển thị</string>
     <string name="settings_page_scale_summary">Kích thước mà ứng dụng này tự hiển thị. Hệ thống không bị ảnh hưởng.</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">Tự động</string>
     <string name="navigation_mode_bottom">Điều hướng thanh dưới</string>
     <string name="navigation_mode_sidebar">Điều hướng thanh bên</string>
@@ -492,6 +500,7 @@
     <string name="online_module_default_repo_summary">Đi kèm với trình quản lý</string>
     <string name="online_module_load_error">Không thể đọc danh sách mô-đun</string>
     <string name="online_module_download">Tải xuống</string>
+    <string name="module_download_failed">Không tải được mô-đun</string>
     <string name="online_module_download_start">Đang tải %1$s</string>
     <string name="online_module_download_install">Tải xuống và cài đặt</string>
     <string name="repo_module_by_author">bởi %1$s</string>
@@ -595,6 +604,8 @@
     <string name="settings_selinux_current_mode">Hiện tại: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux thực thi đầy đủ các quy tắc truy cập</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux chỉ ghi lại vi phạm, không từ chối</string>
+    <string name="msg_selinux_permissive_warning">Chuyển sang chế độ Permissive sẽ tắt việc thực thi SELinux. Các vi phạm chỉ được ghi lại, không bị từ chối. Tiếp tục?</string>
+    <string name="msg_selinux_enforcing_confirm">Chuyển sang chế độ Enforcing? SELinux sẽ thực thi đầy đủ các quy tắc và từ chối truy cập trái phép.</string>
     <string name="mode_select_page_ota_url">Trích xuất và vá từ URL OTA</string>
     <string name="patch_ota_dialog_title">Trích xuất và vá từ OTA</string>
     <string name="patch_ota_url_label">URL OTA</string>
@@ -603,4 +614,11 @@
     <string name="patch_ota_patching">Đang vá…</string>
     <string name="patch_ota_extract_action">Bắt đầu vá</string>
     <string name="patch_ota_done">Vá hoàn tất</string>
+    <string name="mode_install_method_select_file_summary">Tự chọn tệp boot image để vá</string>
+    <string name="mode_install_method_direct_install_summary">Vá phân vùng boot hiện tại và cài đặt trực tiếp</string>
+    <string name="mode_install_method_inactive_slot_summary">Cài vào slot không hoạt động sau khi cập nhật OTA</string>
+    <string name="action_start_install">Bắt đầu</string>
+    <string name="action_select_file">Chọn tệp</string>
+    <string name="mode_install_method_ota_url_summary">Trích xuất boot image từ URL OTA và vá trực tiếp</string>
+    <string name="action_enter_ota_url">Nhập URL OTA</string>
 </resources>

@@ -64,6 +64,8 @@
     <string name="kpm_uninstall_failed">没法移除 %s</string>
     <string name="kpm_kp_not_installed">基岩核心补丁还没锻造呢</string>
     <string name="kpm_version">版本号</string>
+    <string name="kpm_update_available">有新版本可升级：%1$s</string>
+    <string name="kpm_update_confirm">把 %1$s 升到 %2$s？</string>
     <string name="home_selinux_status_unknown">搞不清</string>
     <string name="home_selinux_status_permissive">允许作弊：开</string>
     <string name="kpm_author">制作者</string>
@@ -125,6 +127,8 @@
     <string name="su_hide_system_apps">藏起系统自带应用</string>
     <string name="apm_failed_to_disable">没法禁用「%s」模组</string>
     <string name="apm_empty">背包空空，一个模组都没有</string>
+    <string name="apm_loading">正在载入…</string>
+    <string name="apm_search_count">翻出 %d 个模组</string>
     <string name="apm_reboot_to_apply">重生一下才生效</string>
     <string name="apm_uninstall_success">%s 已经被扔进虚空</string>
     <string name="apm_install">放置</string>
@@ -193,6 +197,8 @@
     <string name="settings_section_kernel">内核相关</string>
     <string name="settings_section_general">通用选项</string>
     <string name="settings_section_diagnostics">诊断工具</string>
+    <string name="settings_section_app_behavior">应用行为规则</string>
+    <string name="settings_section_app_behavior_summary">更新、模组放置与操作</string>
     <string name="patch">锻造内核镜像</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 会话都用全局挂载命名空间</string>
     <string name="settings_global_namespace_mode">全局挂载命名空间</string>
@@ -403,6 +409,8 @@
     <string name="home_layout_list_summary">状态排成一条，动作按钮搁在行末。</string>
     <string name="settings_page_scale">界面大小</string>
     <string name="settings_page_scale_summary">只改本应用自己画出来的大小，系统不动。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">自动挑一个</string>
     <string name="navigation_mode_bottom">底栏导航</string>
     <string name="navigation_mode_sidebar">侧边栏导航</string>
@@ -472,6 +480,7 @@
     <string name="online_module_default_repo_summary">跟着管理器一起内置</string>
     <string name="online_module_load_error">读不到模组列表</string>
     <string name="online_module_download">搬回来</string>
+    <string name="module_download_failed">模组没搬回来</string>
     <string name="online_module_download_start">正在搬运 %1$s</string>
     <string name="online_module_download_install">下载并放置</string>
     <string name="repo_module_by_author">制作者 %1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">游戏规则严格执行，作弊？没门！</string>
     <string name="settings_selinux_mode_permissive_summary">游戏规则只记违规不惩罚，等于作弊不管</string>
+    <string name="msg_selinux_permissive_warning">切到「放宽执法」会关掉 SELinux 的硬判，违规只记档不踢人。还继续？</string>
+    <string name="msg_selinux_enforcing_confirm">切到「严格执法」？SELinux 会照规则全判，没授权的操作一律驳回。</string>
     <string name="mode_select_page_ota_url">从在线 OTA 链接取 Boot 镜像锻造</string>
     <string name="patch_ota_dialog_title">在线 OTA 取胚锻造</string>
     <string name="patch_ota_url_label">OTA 链接</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">正在锻造…</string>
     <string name="patch_ota_extract_action">开始锻造</string>
     <string name="patch_ota_done">锻造完成</string>
+    <string name="mode_install_method_select_file_summary">自己挑一个要锻造的启动镜像</string>
+    <string name="mode_install_method_direct_install_summary">锻造当前 boot 分区并直接装上</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新后装到没启用的槽位</string>
+    <string name="action_start_install">开始锻造</string>
+    <string name="action_select_file">挑个文件</string>
+    <string name="mode_install_method_ota_url_summary">从在线 OTA 链接取启动镜像直接锻造</string>
+    <string name="action_enter_ota_url">输入 OTA 链接</string>
 </resources>

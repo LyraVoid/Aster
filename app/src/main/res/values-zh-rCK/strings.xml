@@ -64,6 +64,8 @@
     <string name="kpm_uninstall_failed">%s 撤不下来</string>
     <string name="kpm_kp_not_installed">秘制底汤还没下锅</string>
     <string name="kpm_version">酱料版本</string>
+    <string name="kpm_update_available">有新菜谱可换：%1$s</string>
+    <string name="kpm_update_confirm">把 %1$s 换成 %2$s？</string>
     <string name="home_selinux_status_unknown">没查清</string>
     <string name="home_selinux_status_permissive">宽松卫生检查</string>
     <string name="kpm_author">掌勺</string>
@@ -125,6 +127,8 @@
     <string name="su_hide_system_apps">收起系统档口</string>
     <string name="apm_failed_to_disable">「%s」这道招牌菜撤不了</string>
     <string name="apm_empty">招牌菜还没上</string>
+    <string name="apm_loading">正在备料…</string>
+    <string name="apm_search_count">翻到 %d 道菜</string>
     <string name="apm_reboot_to_apply">重新起火后上桌</string>
     <string name="apm_uninstall_success">%s 已经撤菜</string>
     <string name="apm_install">上菜</string>
@@ -193,6 +197,8 @@
     <string name="settings_section_kernel">灶芯</string>
     <string name="settings_section_general">杂项</string>
     <string name="settings_section_diagnostics">把脉</string>
+    <string name="settings_section_app_behavior">应用行当</string>
+    <string name="settings_section_app_behavior_summary">更新、上菜与动火</string>
     <string name="patch">动火改灶芯镜像</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 灶口共用同一个全局挂载案板</string>
     <string name="settings_global_namespace_mode">共用案板模式</string>
@@ -403,6 +409,8 @@
     <string name="home_layout_list_summary">状态排成一溜，动作按钮搁在行尾。</string>
     <string name="settings_page_scale">码盘大小</string>
     <string name="settings_page_scale_summary">只改本店画出来的大小，系统的码盘不动。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">自己看着办</string>
     <string name="navigation_mode_bottom">台下传菜口</string>
     <string name="navigation_mode_sidebar">侧边传菜台</string>
@@ -472,6 +480,7 @@
     <string name="online_module_default_repo_summary">掌柜自带的</string>
     <string name="online_module_load_error">读不出菜品清单</string>
     <string name="online_module_download">采购</string>
+    <string name="module_download_failed">食材没采购回来</string>
     <string name="online_module_download_start">正在采购 %1$s</string>
     <string name="online_module_download_install">采购并上菜</string>
     <string name="repo_module_by_author">掌勺 %1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">完全严格执行厨房卫生规则</string>
     <string name="settings_selinux_mode_permissive_summary">仅记录卫生违规，不会拒绝</string>
+    <string name="msg_selinux_permissive_warning">转到宽容灶制会关掉 SELinux 的强管，越界的只记账不拦。还接着来吗？</string>
+    <string name="msg_selinux_enforcing_confirm">转到严管灶制？SELinux 会照规矩全拦下没报备的操作。</string>
     <string name="mode_select_page_ota_url">从在线 OTA 链接取 Boot 镜像下锅修补</string>
     <string name="patch_ota_dialog_title">在线 OTA 取材下锅</string>
     <string name="patch_ota_url_label">OTA 链接</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">正在动火…</string>
     <string name="patch_ota_extract_action">开火动工</string>
     <string name="patch_ota_done">出锅完成</string>
+    <string name="mode_install_method_select_file_summary">自己挑一份要下锅的启动镜像</string>
+    <string name="mode_install_method_direct_install_summary">给现在的 boot 分区动火并直接上桌</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新后装到闲着的那份槽位</string>
+    <string name="action_start_install">开火动工</string>
+    <string name="action_select_file">挑份文件</string>
+    <string name="mode_install_method_ota_url_summary">从在线 OTA 链接取启动镜像直接下锅</string>
+    <string name="action_enter_ota_url">输入 OTA 链接</string>
 </resources>

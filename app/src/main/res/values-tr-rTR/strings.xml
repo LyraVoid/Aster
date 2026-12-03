@@ -32,6 +32,8 @@
     <string name="apatch_version">Sürüm: %s</string>
     <string name="apm_overlay_fs_not_available">OverlayFS, kernel tarafından devre dışı bırakıldığından modüllere erişilemiyor!</string>
     <string name="kpm_version">Sürüm</string>
+    <string name="kpm_update_available">Güncelleme mevcut: %1$s</string>
+    <string name="kpm_update_confirm">%1$s, %2$s sürümüne güncellensin mi?</string>
     <string name="su_refresh">Yenile</string>
     <string name="safe_mode">Güvenli mod</string>
     <string name="su_show_system_apps">Sistem uygulamalarını göster</string>
@@ -69,6 +71,8 @@
     <string name="apatch_version_update">Sürüm: %1$s -&gt; %2$s</string>
     <string name="home_working">Çalışıyor</string>
     <string name="apm_empty">Hiç modül kurulmadı</string>
+    <string name="apm_loading">Yükleniyor…</string>
+    <string name="apm_search_count">%d modül bulundu</string>
     <string name="kpm_load">Yükle</string>
     <string name="home_patch_next_step">Sonraki adım</string>
     <string name="apm_update">Güncelle</string>
@@ -240,6 +244,8 @@
     <string name="settings_section_kernel">Çekirdek</string>
     <string name="settings_section_general">Genel</string>
     <string name="settings_section_diagnostics">Tanılama</string>
+    <string name="settings_section_app_behavior">Uygulama davranışı</string>
+    <string name="settings_section_app_behavior_summary">Güncellemeler, modül kurulumu ve işlemler</string>
     <string name="log_save_failed">Günlükler kaydedilemedi</string>
     <string name="home_layer_update">%s güncellenebilir</string>
     <string name="home_install_kernel_patch">KernelPatch\'i kur</string>
@@ -454,6 +460,8 @@
     <string name="home_layout_list_summary">Durum tek satır halinde, sonunda istediği eylemle.</string>
     <string name="settings_page_scale">Görüntü boyutu</string>
     <string name="settings_page_scale_summary">Bu uygulamanın kendini çizdiği boyut. Sisteme dokunulmaz.</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">Otomatik</string>
     <string name="navigation_mode_bottom">Alt gezinme</string>
     <string name="navigation_mode_sidebar">Kenar çubuğu gezinmesi</string>
@@ -492,6 +500,7 @@
     <string name="online_module_default_repo_summary">Yöneticiyle birlikte gelir</string>
     <string name="online_module_load_error">Modül listesi okunamadı</string>
     <string name="online_module_download">İndir</string>
+    <string name="module_download_failed">Modül indirilemedi</string>
     <string name="online_module_download_start">%1$s indiriliyor</string>
     <string name="online_module_download_install">İndir ve kur</string>
     <string name="repo_module_by_author">%1$s tarafından</string>
@@ -595,6 +604,8 @@
     <string name="settings_selinux_current_mode">Geçerli: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux erişim kurallarını tamamen uygular</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux yalnızca ihlalleri kaydeder, engellemez</string>
+    <string name="msg_selinux_permissive_warning">Permissive moduna geçmek SELinux uygulamasını devre dışı bırakır. İhlaller engellenmez, yalnızca günlüğe yazılır. Devam edilsin mi?</string>
+    <string name="msg_selinux_enforcing_confirm">Enforcing moduna geçilsin mi? SELinux erişim kurallarını tam olarak uygular ve izinsiz erişimi reddeder.</string>
     <string name="mode_select_page_ota_url">OTA URL\'sinden çıkar ve yamala</string>
     <string name="patch_ota_dialog_title">OTA\'dan çıkar ve yamala</string>
     <string name="patch_ota_url_label">OTA URL\'si</string>
@@ -603,4 +614,11 @@
     <string name="patch_ota_patching">Yamalanıyor…</string>
     <string name="patch_ota_extract_action">Yamalamayı başlat</string>
     <string name="patch_ota_done">Yamalama tamamlandı</string>
+    <string name="mode_install_method_select_file_summary">Yamalanacak önyükleme imajı dosyasını elle seç</string>
+    <string name="mode_install_method_direct_install_summary">Geçerli boot bölümünü yamala ve doğrudan kur</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA güncellemesinden sonra etkin olmayan slota kur</string>
+    <string name="action_start_install">Başlat</string>
+    <string name="action_select_file">Dosya seç</string>
+    <string name="mode_install_method_ota_url_summary">OTA adresinden önyükleme imajını çıkar ve doğrudan yamala</string>
+    <string name="action_enter_ota_url">OTA adresini gir</string>
 </resources>

@@ -59,6 +59,8 @@
     <string name="kpm_unload_confirm">Descarregar o módulo %s?</string>
     <string name="kpm_apm_empty">Nenhum módulo carregado</string>
     <string name="kpm_version">Versão</string>
+    <string name="kpm_update_available">Atualização disponível: %1$s</string>
+    <string name="kpm_update_confirm">Atualizar %1$s para %2$s?</string>
     <string name="kpm_license">Licença</string>
     <string name="su_selinux_via_hook">ignorar via hook</string>
     <string name="su_pkg_excluded_label">excluir</string>
@@ -69,6 +71,8 @@
     <string name="apm_failed_to_enable">Não foi possível ativar o módulo %s</string>
     <string name="apm_failed_to_disable">Não foi possível desativar o módulo %s</string>
     <string name="apm_empty">Nenhum módulo instalado</string>
+    <string name="apm_loading">Carregando…</string>
+    <string name="apm_search_count">%d módulo(s) encontrado(s)</string>
     <string name="apm_remove">Desinstalar</string>
     <string name="apm_install">Instalar</string>
     <string name="apm_uninstall_confirm">Desinstalar o módulo %s?</string>
@@ -240,6 +244,8 @@
     <string name="settings_section_kernel">Kernel</string>
     <string name="settings_section_general">Geral</string>
     <string name="settings_section_diagnostics">Diagnóstico</string>
+    <string name="settings_section_app_behavior">Comportamento do app</string>
+    <string name="settings_section_app_behavior_summary">Atualizações, instalação de módulos e ações</string>
     <string name="log_save_failed">Não foi possível salvar os registros</string>
     <string name="home_layer_update">%s pode ser atualizado</string>
     <string name="home_install_kernel_patch">Instalar KernelPatch</string>
@@ -454,6 +460,8 @@
     <string name="home_layout_list_summary">O status como uma linha, com a ação solicitada no final dela.</string>
     <string name="settings_page_scale">Tamanho da exibição</string>
     <string name="settings_page_scale_summary">O tamanho com que este app se desenha. O sistema não é alterado.</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">Automático</string>
     <string name="navigation_mode_bottom">Navegação inferior</string>
     <string name="navigation_mode_sidebar">Navegação lateral</string>
@@ -492,6 +500,7 @@
     <string name="online_module_default_repo_summary">Incluído com o gerenciador</string>
     <string name="online_module_load_error">Não foi possível ler a lista de módulos</string>
     <string name="online_module_download">Baixar</string>
+    <string name="module_download_failed">Não foi possível baixar o módulo</string>
     <string name="online_module_download_start">Baixando %1$s</string>
     <string name="online_module_download_install">Baixar e instalar</string>
     <string name="repo_module_by_author">por %1$s</string>
@@ -595,6 +604,8 @@
     <string name="settings_selinux_current_mode">Atual: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux aplica totalmente as regras de acesso</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux apenas registra violações, não bloqueia</string>
+    <string name="msg_selinux_permissive_warning">Mudar para o modo Permissive desativa a aplicação do SELinux. As violações apenas serão registradas, não negadas. Continuar?</string>
+    <string name="msg_selinux_enforcing_confirm">Mudar para o modo Enforcing? O SELinux aplicará todas as regras e negará acessos não autorizados.</string>
     <string name="mode_select_page_ota_url">Extrair e aplicar patch pela URL OTA</string>
     <string name="patch_ota_dialog_title">Extrair e aplicar patch da OTA</string>
     <string name="patch_ota_url_label">URL da OTA</string>
@@ -603,4 +614,11 @@
     <string name="patch_ota_patching">Aplicando patch…</string>
     <string name="patch_ota_extract_action">Iniciar patch</string>
     <string name="patch_ota_done">Patch concluído</string>
+    <string name="mode_install_method_select_file_summary">Selecione manualmente um arquivo de imagem boot para aplicar o patch</string>
+    <string name="mode_install_method_direct_install_summary">Aplique o patch na partição boot atual e instale diretamente</string>
+    <string name="mode_install_method_inactive_slot_summary">Instale no slot inativo após uma atualização OTA</string>
+    <string name="action_start_install">Iniciar</string>
+    <string name="action_select_file">Selecionar arquivo</string>
+    <string name="mode_install_method_ota_url_summary">Extraia a imagem boot de uma URL OTA e aplique o patch diretamente</string>
+    <string name="action_enter_ota_url">Inserir URL OTA</string>
 </resources>

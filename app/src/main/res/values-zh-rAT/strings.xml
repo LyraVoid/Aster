@@ -64,6 +64,8 @@
     <string name="kpm_uninstall_failed">无法自圣域移除 %s</string>
     <string name="kpm_kp_not_installed">灵魂之力尚未降临</string>
     <string name="kpm_version">神恩等级</string>
+    <string name="kpm_update_available">有新版可祷：%1$s</string>
+    <string name="kpm_update_confirm">将 %1$s 升为 %2$s？</string>
     <string name="home_selinux_status_unknown">结界状态未知</string>
     <string name="home_selinux_status_permissive">结界宽容模式</string>
     <string name="kpm_author">创造者</string>
@@ -125,6 +127,8 @@
     <string name="su_hide_system_apps">隐去系统应用</string>
     <string name="apm_failed_to_disable">无法封印“%s”圣光阵</string>
     <string name="apm_empty">尚未祝祷任何圣光阵</string>
+    <string name="apm_loading">正在显现…</string>
+    <string name="apm_search_count">得 %d 件圣物</string>
     <string name="apm_reboot_to_apply">重启后方生效</string>
     <string name="apm_uninstall_success">%s 已卸下神恩</string>
     <string name="apm_install">祝祷</string>
@@ -193,6 +197,8 @@
     <string name="settings_section_kernel">灵魂核心</string>
     <string name="settings_section_general">通则</string>
     <string name="settings_section_diagnostics">圣域诊断</string>
+    <string name="settings_section_app_behavior">应用行仪</string>
+    <string name="settings_section_app_behavior_summary">更新、圣物安装与施行</string>
     <string name="patch">加持内核圣像</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 会话共用同一座全局挂载圣域</string>
     <string name="settings_global_namespace_mode">全局圣域模式</string>
@@ -403,6 +409,8 @@
     <string name="home_layout_list_summary">状态排成一行，神力按钮置于行末。</string>
     <string name="settings_page_scale">显化大小</string>
     <string name="settings_page_scale_summary">只改本器显化的大小，天界纹丝不动。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">天意自适</string>
     <string name="navigation_mode_bottom">底部导航圣图</string>
     <string name="navigation_mode_sidebar">侧栏导航圣图</string>
@@ -472,6 +480,7 @@
     <string name="online_module_default_repo_summary">随管理器一同内置</string>
     <string name="online_module_load_error">无法读取圣光阵名录</string>
     <string name="online_module_download">祈召</string>
+    <string name="module_download_failed">圣物未能降临</string>
     <string name="online_module_download_start">正在祈召 %1$s</string>
     <string name="online_module_download_install">祈召并祝祷</string>
     <string name="repo_module_by_author">创造者 %1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">圣界结界将严格执行所有神圣法则</string>
     <string name="settings_selinux_mode_permissive_summary">圣界结界仅记录违规行为，不会阻止</string>
+    <string name="msg_selinux_permissive_warning">转为宽容圣界将停用 SELinux 之强断，违逆仅录而不拒。仍要续行？</string>
+    <string name="msg_selinux_enforcing_confirm">转为严断圣界？SELinux 将全行戒律，拒斥未蒙允之窥探。</string>
     <string name="mode_select_page_ota_url">自云端 OTA 圣谕取圣像并加持</string>
     <string name="patch_ota_dialog_title">云端 OTA 取像加持</string>
     <string name="patch_ota_url_label">OTA 圣谕之链</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">加持中…</string>
     <string name="patch_ota_extract_action">开始祝祷</string>
     <string name="patch_ota_done">加持礼成</string>
+    <string name="mode_install_method_select_file_summary">手动择取待加持之启动圣像</string>
+    <string name="mode_install_method_direct_install_summary">加持当前 boot 分区并径直安奉</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新后安奉于未启之槽</string>
+    <string name="action_start_install">开始祝祷</string>
+    <string name="action_select_file">择取档案</string>
+    <string name="mode_install_method_ota_url_summary">自云端 OTA 圣谕取回启动圣像并径直加持</string>
+    <string name="action_enter_ota_url">输入 OTA 圣谕</string>
 </resources>

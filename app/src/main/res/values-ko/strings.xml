@@ -43,6 +43,8 @@
     <string name="kpm_unload">제거</string>
     <string name="kpm_apm_empty">불러온 모듈이 없습니다</string>
     <string name="kpm_version">버전</string>
+    <string name="kpm_update_available">업데이트 가능: %1$s</string>
+    <string name="kpm_update_confirm">%1$s을(를) %2$s(으)로 업데이트할까요?</string>
     <string name="kpm_license">라이선스</string>
     <string name="kpm_author">제작자</string>
     <string name="su_pkg_excluded_setting_summary">이 옵션을 활성화하면 Aster가 이 어플리케이션에 대한 모듈에 의해 수정된 파일을 복원할 수 있습니다.</string>
@@ -52,6 +54,8 @@
     <string name="apm">APModule</string>
     <string name="apm_failed_to_disable">\&quot;%s\&quot; 모듈을 끌 수 없습니다</string>
     <string name="apm_empty">설치된 모듈이 없습니다</string>
+    <string name="apm_loading">불러오는 중…</string>
+    <string name="apm_search_count">%d개의 모듈을 찾았습니다</string>
     <string name="apm_remove">제거</string>
     <string name="apm_install">설치</string>
     <string name="apm_uninstall_confirm">\&quot;%s\&quot; 모듈을 제거하시겠습니까?</string>
@@ -240,6 +244,8 @@
     <string name="settings_section_kernel">커널</string>
     <string name="settings_section_general">일반</string>
     <string name="settings_section_diagnostics">진단</string>
+    <string name="settings_section_app_behavior">앱 동작</string>
+    <string name="settings_section_app_behavior_summary">업데이트, 모듈 설치 및 작업</string>
     <string name="log_save_failed">로그를 저장하지 못했습니다</string>
     <string name="home_layer_update">%s 업데이트 가능</string>
     <string name="home_install_kernel_patch">KernelPatch 설치</string>
@@ -454,6 +460,8 @@
     <string name="home_layout_list_summary">상태를 한 줄로 표시하고 끝부분에 필요한 작업을 표시합니다.</string>
     <string name="settings_page_scale">표시 크기</string>
     <string name="settings_page_scale_summary">이 앱이 표시되는 크기입니다. 시스템 설정은 변경되지 않습니다.</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">자동</string>
     <string name="navigation_mode_bottom">하단 내비게이션</string>
     <string name="navigation_mode_sidebar">사이드바 내비게이션</string>
@@ -492,6 +500,7 @@
     <string name="online_module_default_repo_summary">관리자에 기본 포함되어 있습니다</string>
     <string name="online_module_load_error">모듈 목록을 읽지 못했습니다</string>
     <string name="online_module_download">내려받기</string>
+    <string name="module_download_failed">모듈을 내려받지 못했습니다</string>
     <string name="online_module_download_start">%1$s 내려받는 중</string>
     <string name="online_module_download_install">내려받아 설치</string>
     <string name="repo_module_by_author">%1$s 제작</string>
@@ -595,6 +604,8 @@
     <string name="settings_selinux_current_mode">현재: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux가 액세스 규칙을 완전히 강제합니다.</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux가 위반 사항만 기록하며 거부하지 않습니다.</string>
+    <string name="msg_selinux_permissive_warning">Permissive 모드로 전환하면 SELinux 강제가 해제됩니다. 위반은 기록만 되고 차단되지 않습니다. 계속할까요?</string>
+    <string name="msg_selinux_enforcing_confirm">Enforcing 모드로 전환할까요? SELinux가 접근 규칙을 완전히 적용하고 허용되지 않은 접근을 차단합니다.</string>
     <string name="mode_select_page_ota_url">온라인 OTA URL에서 추출 후 패치</string>
     <string name="patch_ota_dialog_title">온라인 OTA 추출 및 패치</string>
     <string name="patch_ota_url_label">OTA URL</string>
@@ -603,4 +614,11 @@
     <string name="patch_ota_patching">패치 적용 중…</string>
     <string name="patch_ota_extract_action">패치 시작</string>
     <string name="patch_ota_done">패치 완료</string>
+    <string name="mode_install_method_select_file_summary">패치할 boot 이미지 파일 직접 선택</string>
+    <string name="mode_install_method_direct_install_summary">현재 boot 파티션을 패치하여 바로 설치</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 업데이트 후 비활성 슬롯에 설치</string>
+    <string name="action_start_install">시작</string>
+    <string name="action_select_file">파일 선택</string>
+    <string name="mode_install_method_ota_url_summary">OTA URL에서 boot 이미지를 추출해 바로 패치</string>
+    <string name="action_enter_ota_url">OTA URL 입력</string>
 </resources>

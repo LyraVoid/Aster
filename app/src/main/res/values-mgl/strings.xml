@@ -29,6 +29,8 @@
     <string name="settings_section_kernel">心之核心</string>
     <string name="settings_section_general">魔法基础</string>
     <string name="settings_section_diagnostics">魔法诊断</string>
+    <string name="settings_section_app_behavior">应用魔法属性</string>
+    <string name="settings_section_app_behavior_summary">魔法升级、契约魔法阵与施法</string>
     <string name="system_default">默认魔法</string>
     <string name="settings_global_namespace_mode">全域魔法领域</string>
     <string name="settings_global_namespace_mode_summary">所有变身仪式共享同一个魔法空间</string>
@@ -151,6 +153,8 @@
     <string name="kpm_retry">重新施展</string>
     <string name="kpm_module_summary">共 %1$d 个心之结晶，已激活 %2$d 个</string>
     <string name="kpm_version">魔法等级</string>
+    <string name="kpm_update_available">有新的魔法可以升级啦：%1$s</string>
+    <string name="kpm_update_confirm">要把 %1$s 升级成 %2$s 吗？</string>
     <string name="kpm_license">魔法契约</string>
     <string name="kpm_author">创造者</string>
     <string name="kpm_desc">魔法描述</string>
@@ -204,6 +208,8 @@
     <string name="apm_failed_to_enable">激活魔法阵失败: %s</string>
     <string name="apm_failed_to_disable">解除魔法阵失败: %s</string>
     <string name="apm_empty">尚未契约魔法阵</string>
+    <string name="apm_loading">正在召唤…</string>
+    <string name="apm_search_count">找到 %d 个魔法阵</string>
     <string name="apm_remove">移除</string>
     <string name="apm_undo">恢复契约</string>
     <string name="apm_uninstall">解除契约</string>
@@ -452,6 +458,8 @@
     <string name="home_layout_list_summary">状态排成一行，魔法动作按钮放在行末。</string>
     <string name="settings_page_scale">魔法显示大小</string>
     <string name="settings_page_scale_summary">只改本应用画出来的大小，星界系统不动。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">魔法自动适配</string>
     <string name="navigation_mode_bottom">底部星图导航</string>
     <string name="navigation_mode_sidebar">侧栏星图导航</string>
@@ -490,6 +498,7 @@
     <string name="online_module_default_repo_summary">随魔法工坊内置</string>
     <string name="online_module_load_error">无法读取魔法阵列表</string>
     <string name="online_module_download">下载魔法</string>
+    <string name="module_download_failed">魔法没能下载下来</string>
     <string name="online_module_download_start">正在下载魔法 %1$s</string>
     <string name="online_module_download_install">下载并安装魔法</string>
     <string name="repo_module_by_author">作者：%1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">当前: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">魔法结界将严格执行所有魔法规则</string>
     <string name="settings_selinux_mode_permissive_summary">魔法结界仅记录违规行为，不会阻止</string>
+    <string name="msg_selinux_permissive_warning">切换到宽容结界会关掉 SELinux 的强制封印呢，违规只会被记下来、不会被弹开～要继续吗？</string>
+    <string name="msg_selinux_enforcing_confirm">切换到强制结界吗？SELinux 会全力封住没被允许的入侵哦。</string>
     <string name="mode_select_page_ota_url">从星之 OTA 咒文取回圣核并施法</string>
     <string name="patch_ota_dialog_title">星之 OTA 取核施法</string>
     <string name="patch_ota_url_label">OTA 咒文链接</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">正在施法…</string>
     <string name="patch_ota_extract_action">开始施法</string>
     <string name="patch_ota_done">施法完成</string>
+    <string name="mode_install_method_select_file_summary">手动选择要附魔的魔法容器</string>
+    <string name="mode_install_method_direct_install_summary">给现在的 boot 分区附魔并直接契约</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 升级后契约到闲置的魔法位</string>
+    <string name="action_start_install">开始施法</string>
+    <string name="action_select_file">选择魔法文件</string>
+    <string name="mode_install_method_ota_url_summary">从星之 OTA 咒文取回魔法容器直接附魔</string>
+    <string name="action_enter_ota_url">输入 OTA 咒文</string>
 </resources>

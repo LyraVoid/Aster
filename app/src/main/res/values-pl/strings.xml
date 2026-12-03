@@ -31,6 +31,8 @@
     <string name="su_pkg_excluded_setting_summary">Włączenie tej opcji umożliwi Aster przywrócenie wszystkich plików zmodyfikowanych przez moduły tej aplikacji.</string>
     <string name="su_title">Superużytkownik</string>
     <string name="kpm_version">Wersja</string>
+    <string name="kpm_update_available">Dostępna aktualizacja: %1$s</string>
+    <string name="kpm_update_confirm">Zaktualizować %1$s do %2$s?</string>
     <string name="su_refresh">Odśwież</string>
     <string name="su_show_system_apps">Pokaż aplikacje systemowe</string>
     <string name="home_selinux_status_permissive">Pobłażliwy</string>
@@ -67,6 +69,8 @@
     <string name="home_apatch_version">Wersja Aster</string>
     <string name="apm_reboot_to_apply">Uruchom ponownie aby zadziałało</string>
     <string name="apm_empty">Brak zainstalowanych modułów</string>
+    <string name="apm_loading">Wczytywanie…</string>
+    <string name="apm_search_count">Znaleziono moduły: %d</string>
     <string name="home_working">Włączony</string>
     <string name="home_fingerprint">Odcisk palca</string>
     <string name="home_selinux_status_unknown">Nieznany</string>
@@ -238,6 +242,8 @@
     <string name="settings_section_kernel">Jądro</string>
     <string name="settings_section_general">Ogólne</string>
     <string name="settings_section_diagnostics">Diagnostyka</string>
+    <string name="settings_section_app_behavior">Zachowanie aplikacji</string>
+    <string name="settings_section_app_behavior_summary">Aktualizacje, instalacja modułów i działania</string>
     <string name="log_save_failed">Nie udało się zapisać logów</string>
     <string name="home_layer_update">Można zaktualizować %s</string>
     <string name="home_install_kernel_patch">Zainstaluj KernelPatch</string>
@@ -452,6 +458,8 @@
     <string name="home_layout_list_summary">Stan jako wiersz, z żądaną akcją na końcu.</string>
     <string name="settings_page_scale">Rozmiar wyświetlania</string>
     <string name="settings_page_scale_summary">Rozmiar, w jakim rysuje się ta aplikacja. Ustawienia systemu pozostają bez zmian.</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">Automatyczna</string>
     <string name="navigation_mode_bottom">Nawigacja dolna</string>
     <string name="navigation_mode_sidebar">Nawigacja boczna</string>
@@ -490,6 +498,7 @@
     <string name="online_module_default_repo_summary">Dołączone do menedżera</string>
     <string name="online_module_load_error">Nie udało się odczytać listy modułów</string>
     <string name="online_module_download">Pobierz</string>
+    <string name="module_download_failed">Nie udało się pobrać modułu</string>
     <string name="online_module_download_start">Pobieranie %1$s</string>
     <string name="online_module_download_install">Pobierz i zainstaluj</string>
     <string name="repo_module_by_author">od %1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">Obecny: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">SELinux całkowicie egzekwuje zasady dostępu</string>
     <string name="settings_selinux_mode_permissive_summary">SELinux tylko rejestruje naruszenia, nie blokuje</string>
+    <string name="msg_selinux_permissive_warning">Przełączenie w tryb Permissive wyłącza egzekwowanie SELinux. Naruszenia będą tylko zapisywane, nie blokowane. Kontynuować?</string>
+    <string name="msg_selinux_enforcing_confirm">Przełączyć w tryb Enforcing? SELinux będzie w pełni egzekwować reguły i blokować nieautoryzowany dostęp.</string>
     <string name="mode_select_page_ota_url">Wyodrębnij i załataj z URL OTA</string>
     <string name="patch_ota_dialog_title">Wyodrębnianie i łatanie z OTA</string>
     <string name="patch_ota_url_label">URL OTA</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">Łatanie…</string>
     <string name="patch_ota_extract_action">Rozpocznij łatanie</string>
     <string name="patch_ota_done">Łatanie zakończone</string>
+    <string name="mode_install_method_select_file_summary">Ręcznie wybierz obraz boot do załatania</string>
+    <string name="mode_install_method_direct_install_summary">Załataj bieżącą partycję boot i zainstaluj bezpośrednio</string>
+    <string name="mode_install_method_inactive_slot_summary">Zainstaluj w nieaktywnym slocie po aktualizacji OTA</string>
+    <string name="action_start_install">Start</string>
+    <string name="action_select_file">Wybierz plik</string>
+    <string name="mode_install_method_ota_url_summary">Wyodrębnij obraz boot z adresu OTA i załataj bezpośrednio</string>
+    <string name="action_enter_ota_url">Wpisz adres OTA</string>
 </resources>

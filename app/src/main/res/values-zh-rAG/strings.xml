@@ -64,6 +64,8 @@
     <string name="kpm_uninstall_failed">呜喵…没办法移除 %s 啦</string>
     <string name="kpm_kp_not_installed">还没装内核补丁喵</string>
     <string name="kpm_version">版本喵</string>
+    <string name="kpm_update_available">有新版本可以更新喵：%1$s</string>
+    <string name="kpm_update_confirm">要把 %1$s 更新到 %2$s 喵？</string>
     <string name="home_selinux_status_unknown">人家也不知道喵</string>
     <string name="home_selinux_status_permissive">宽容模式喵</string>
     <string name="kpm_author">作者喵</string>
@@ -125,6 +127,8 @@
     <string name="su_hide_system_apps">把系统应用藏起来喵</string>
     <string name="apm_failed_to_disable">呜喵…没办法禁用“%s”模块啦</string>
     <string name="apm_empty">还没装任何模块喵</string>
+    <string name="apm_loading">正在加载喵…</string>
+    <string name="apm_search_count">找到 %d 个模块喵</string>
     <string name="apm_reboot_to_apply">重启一下才会生效喵</string>
     <string name="apm_uninstall_success">%s 已经卸载掉啦喵</string>
     <string name="apm_install">安装喵</string>
@@ -193,6 +197,8 @@
     <string name="settings_section_kernel">内核喵</string>
     <string name="settings_section_general">通用喵</string>
     <string name="settings_section_diagnostics">诊断喵</string>
+    <string name="settings_section_app_behavior">应用行为喵</string>
+    <string name="settings_section_app_behavior_summary">更新、模块安装和操作喵</string>
     <string name="patch">修补内核镜像喵</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 会话都用全局挂载命名空间喵</string>
     <string name="settings_global_namespace_mode">全局命名空间模式喵</string>
@@ -405,6 +411,8 @@
     <string name="home_layout_list_summary">状态排成一行喵，动作按钮放在行末喵。</string>
     <string name="settings_page_scale">显示大小喵</string>
     <string name="settings_page_scale_summary">只改本应用自己画出来的大小喵，系统那边不动哦。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">自动适配喵</string>
     <string name="navigation_mode_bottom">底部导航喵</string>
     <string name="navigation_mode_sidebar">侧栏导航喵</string>
@@ -474,6 +482,7 @@
     <string name="online_module_default_repo_summary">跟着管理器一起内置好啦喵</string>
     <string name="online_module_load_error">呜喵…模块列表读不出来啦</string>
     <string name="online_module_download">下载喵</string>
+    <string name="module_download_failed">模块下载失败喵</string>
     <string name="online_module_download_start">正在下载 %1$s 喵</string>
     <string name="online_module_download_install">下载好就装上喵</string>
     <string name="repo_module_by_author">作者 %1$s 喵</string>
@@ -605,4 +614,11 @@
     <string name="patch_ota_patching">正在修补喵…</string>
     <string name="patch_ota_extract_action">开始修补喵！</string>
     <string name="patch_ota_done">修补完成喵</string>
+    <string name="mode_install_method_select_file_summary">自己挑一个要修补的启动镜像文件喵</string>
+    <string name="mode_install_method_direct_install_summary">修补当前的 boot 分区并直接安装喵</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新后装到没在用的槽位喵</string>
+    <string name="action_start_install">开始执行喵</string>
+    <string name="action_select_file">选个文件喵</string>
+    <string name="mode_install_method_ota_url_summary">从在线 OTA 链接把启动镜像捞出来直接修补喵</string>
+    <string name="action_enter_ota_url">输入 OTA 链接喵</string>
 </resources>

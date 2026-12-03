@@ -64,6 +64,8 @@
     <string name="kpm_uninstall_failed">%s 祛除败陨</string>
     <string name="kpm_kp_not_installed">未凝炼道核符箓</string>
     <string name="kpm_version">符篆篇次</string>
+    <string name="kpm_update_available">有新篇可渡：%1$s</string>
+    <string name="kpm_update_confirm">将 %1$s 渡至 %2$s 乎？</string>
     <string name="home_selinux_status_unknown">仙禁未辨</string>
     <string name="home_selinux_status_permissive">仙禁宽宥之境</string>
     <string name="kpm_author">符祖</string>
@@ -125,6 +127,8 @@
     <string name="su_hide_system_apps">隐天道凡器</string>
     <string name="apm_failed_to_disable">禁“%s”仙符败陨</string>
     <string name="apm_empty">尚未凝炼仙符入体</string>
+    <string name="apm_loading">正凝神显化…</string>
+    <string name="apm_search_count">得 %d 枚仙符</string>
     <string name="apm_reboot_to_apply">重铸仙躯方显符效</string>
     <string name="apm_uninstall_success">%s 已废去</string>
     <string name="apm_install">凝符入体</string>
@@ -193,6 +197,8 @@
     <string name="settings_section_kernel">道核</string>
     <string name="settings_section_general">常道</string>
     <string name="settings_section_diagnostics">诊脉</string>
+    <string name="settings_section_app_behavior">应用行止</string>
+    <string name="settings_section_app_behavior_summary">更新、纳符与行事</string>
     <string name="patch">炼符补道核</string>
     <string name="settings_global_namespace_mode_summary">凡 Root 法会，皆用全域挂载洞天</string>
     <string name="settings_global_namespace_mode">全域洞天结界</string>
@@ -403,6 +409,8 @@
     <string name="home_layout_list_summary">状态排作一行，施法之钮置于行末。</string>
     <string name="settings_page_scale">显化之大小</string>
     <string name="settings_page_scale_summary">只易本器显化之大小，天道不动。</string>
+    <string name="settings_page_scale_percent">%1$d%%</string>
+    <string name="settings_page_scale_range">%1$d%% – %2$d%%</string>
     <string name="navigation_mode_auto">天机自动适配</string>
     <string name="navigation_mode_bottom">底阵</string>
     <string name="navigation_mode_sidebar">侧阵</string>
@@ -472,6 +480,7 @@
     <string name="online_module_default_repo_summary">随辖器内置</string>
     <string name="online_module_load_error">无法读取仙符名录</string>
     <string name="online_module_download">纳取</string>
+    <string name="module_download_failed">仙符未能纳取</string>
     <string name="online_module_download_start">正纳取 %1$s</string>
     <string name="online_module_download_install">纳取并凝炼</string>
     <string name="repo_module_by_author">符祖 %1$s</string>
@@ -593,6 +602,8 @@
     <string name="settings_selinux_current_mode">当下: %s</string>
     <string name="settings_selinux_mode_enforcing_summary">禁守令严苛执行，绝无通融</string>
     <string name="settings_selinux_mode_permissive_summary">禁守令仅记录违规，不予惩戒</string>
+    <string name="msg_selinux_permissive_warning">转作宽宥之境，SELinux 之禁断即止，违逆唯录不斥。仍欲续行乎？</string>
+    <string name="msg_selinux_enforcing_confirm">转作严断之境？SELinux 将尽行律令，斥退未获允之窥探。</string>
     <string name="mode_select_page_ota_url">自云端 OTA 仙简取仙躯镜像炼符</string>
     <string name="patch_ota_dialog_title">云端 OTA 取躯炼符</string>
     <string name="patch_ota_url_label">OTA 仙简</string>
@@ -601,4 +612,11 @@
     <string name="patch_ota_patching">炼符中…</string>
     <string name="patch_ota_extract_action">启渡劫炼符</string>
     <string name="patch_ota_done">符成道就</string>
+    <string name="mode_install_method_select_file_summary">自择待炼符之仙躯镜像</string>
+    <string name="mode_install_method_direct_install_summary">炼化当前 boot 分区并径直入体</string>
+    <string name="mode_install_method_inactive_slot_summary">OTA 更新后入于未启之槽</string>
+    <string name="action_start_install">启渡劫炼符</string>
+    <string name="action_select_file">择取典籍</string>
+    <string name="mode_install_method_ota_url_summary">自云端 OTA 仙简取仙躯镜像径直炼符</string>
+    <string name="action_enter_ota_url">输入 OTA 仙简</string>
 </resources>
