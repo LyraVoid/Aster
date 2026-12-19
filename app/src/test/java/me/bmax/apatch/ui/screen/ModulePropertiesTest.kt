@@ -8,6 +8,15 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ModulePropertiesTest {
+    @Test fun readsUtf8ModuleMetadata() {
+        val properties = readModuleProperties(
+            zip("module.prop", "\uFEFFid=zh-module\nname=测试模块\ndescription=中文说明")
+        )
+        assertEquals("zh-module", properties?.getProperty("id"))
+        assertEquals("测试模块", properties?.getProperty("name"))
+        assertEquals("中文说明", properties?.getProperty("description"))
+    }
+
     @Test fun onlyReadsBoundedRootMetadata() {
         val properties = readModuleProperties(zip("module.prop", "id=sample\nname=Example\nversion=v2"))
         assertEquals("sample", properties?.getProperty("id"))

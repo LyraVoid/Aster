@@ -287,7 +287,8 @@ internal fun readModuleProperties(input: java.io.InputStream): Properties? {
                     size += count
                 }
                 if (size == bytes.size) return null
-                return Properties().apply { load(bytes.inputStream(0, size)) }
+                val text = String(bytes, 0, size, Charsets.UTF_8).removePrefix("\uFEFF")
+                return Properties().apply { load(text.reader()) }
             }
         }
     }

@@ -282,7 +282,8 @@ fun getMetaModuleImplement(): String {
         }
 
         val prop = Properties()
-        metaModuleProp.newInputStream().use { prop.load(it) }
+        val text = metaModuleProp.newInputStream().bufferedReader(Charsets.UTF_8).use { it.readText() }
+        prop.load(text.removePrefix("\uFEFF").reader())
 
         val name = prop.getProperty("name")
         Log.i(TAG, "Meta module implement: $name")
