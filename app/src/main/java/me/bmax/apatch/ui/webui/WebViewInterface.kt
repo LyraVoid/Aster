@@ -17,8 +17,12 @@ import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.UiThreadHandler
 import me.bmax.apatch.ui.WebUIActivity
+import me.bmax.apatch.ui.webui.file.KsuIO
+import me.bmax.apatch.ui.webui.pm.KsuPm
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
+import me.bmax.apatch.util.createRootShell
 import me.bmax.apatch.util.getRootShell
+import me.bmax.apatch.util.withNewRootShell
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CompletableFuture
@@ -26,8 +30,7 @@ import java.util.concurrent.CompletableFuture
 class WebViewInterface(val context: Context, private val webView: WebView) {
     @JavascriptInterface
     fun exec(cmd: String): String {
-        val shell = getRootShell()
-        return ShellUtils.fastCmd(shell, cmd)
+        return withNewRootShell(true) { ShellUtils.fastCmd(this, cmd) }
     }
 
     @JavascriptInterface
@@ -60,8 +63,9 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
         processOptions(finalCommand, options)
         finalCommand.append(cmd)
 
-        val shell = getRootShell()
-        val result = shell.newJob().add(finalCommand.toString()).to(ArrayList(), ArrayList()).exec()
+        val result = withNewRootShell(true) {
+            newJob().add(finalCommand.toString()).to(ArrayList(), ArrayList()).exec()
+        }
         val stdout = result.out.joinToString(separator = "\n")
         val stderr = result.err.joinToString(separator = "\n")
 
@@ -93,7 +97,7 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
             finalCommand.append(command)
         }
 
-        val shell = getRootShell()
+        val shell = createRootShell(true)
 
         val emitData = fun(name: String, data: String) {
             val jsCode = "javascript: (function() { try { ${callbackFunc}.${name}.emit('data', ${
@@ -118,7 +122,12 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
             }
         }
 
-        val future = shell.newJob().add(finalCommand.toString()).to(stdout, stderr).enqueue()
+        val future = try {
+            shell.newJob().add(finalCommand.toString()).to(stdout, stderr).enqueue()
+        } catch (t: Throwable) {
+            runCatching { shell.close() }
+            throw t
+        }
         val completableFuture = CompletableFuture.supplyAsync {
             future.get()
         }
@@ -143,6 +152,8 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
                     webView.loadUrl(emitErrCode)
                 }
             }
+        }.whenComplete { _, _ ->
+            runCatching { shell.close() }
         }
     }
 
@@ -174,22 +185,37 @@ class WebViewInterface(val context: Context, private val webView: WebView) {
         }
     }
 
+    @Deprecated("Use ksu.pm().listPackages() instead")
     @JavascriptInterface
     fun listPackages(type: String?): String {
         return WebUiPackageApi.listPackagesJson(
-            apps = SuperUserViewModel.apps.map(SuperUserViewModel.AppInfo::toWebUiPackageSnapshot),
+            apps = webUiPackageSnapshots(),
             type = type,
         )
     }
 
     @JavascriptInterface
+    fun io(): KsuIO = KsuIO
+
+    @JavascriptInterface
+    fun pm(): KsuPm = KsuPm
+
+    fun destroy() {
+        KsuIO.destroy()
+    }
+
+    @Deprecated("Use ksu.pm().getPackagesInfo() instead")
+    @JavascriptInterface
     fun getPackagesInfo(packageNamesJson: String?): String {
         return WebUiPackageApi.getPackagesInfoJson(
-            apps = SuperUserViewModel.apps.map(SuperUserViewModel.AppInfo::toWebUiPackageSnapshot),
+            apps = webUiPackageSnapshots(),
             packageNamesJson = packageNamesJson,
         )
     }
 }
+
+internal fun webUiPackageSnapshots(): List<WebUiPackageSnapshot> =
+    SuperUserViewModel.apps.map(SuperUserViewModel.AppInfo::toWebUiPackageSnapshot)
 
 private fun SuperUserViewModel.AppInfo.toWebUiPackageSnapshot(): WebUiPackageSnapshot {
     val applicationInfo = packageInfo.applicationInfo

@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">封印圣光阵法更新神谕</string>
     <string name="settings_block_androidpatch_update_summary">拒绝接收来自圣光阵法的更新神谕</string>
     <string name="settings_selinux_mode">圣界结界模式</string>
-    <string name="settings_selinux_mode_summary">选择圣界结界的执行模式</string>
+    <string name="settings_selinux_mode_magiskpolicy">关闭</string>
+    <string name="settings_selinux_mode_hide">SELinux 隐匿</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
+    <string name="settings_selinux_mode_summary">择开机之时施行 SELinux 法则之法（重启方生效）。圣域守护模式可禁内核之隐匿与绕过。</string>
     <string name="settings_selinux_mode_enforcing">强制执行 (严格)</string>
     <string name="settings_selinux_mode_permissive">宽容模式 (宽松)</string>
     <string name="settings_selinux_current_mode">当前: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">择取档案</string>
     <string name="mode_install_method_ota_url_summary">自云端 OTA 圣谕取回启动圣像并径直加持</string>
     <string name="action_enter_ota_url">输入 OTA 圣谕</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，是否即刻神翼再生以施行新法？</string>
+    <string name="webui_download_complete">已获得 %1$s</string>
+    <string name="webui_download_failed">获取失败：%1$s</string>
 </resources>

@@ -1,6 +1,5 @@
 package me.bmax.apatch.ui.screen
 
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +17,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.edit
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -35,16 +33,17 @@ import me.bmax.apatch.ui.shell.LocalAsterCapabilities
 import me.bmax.apatch.ui.shell.LocalFloatingNavigationInset
 import me.bmax.apatch.ui.theme.miuixBackdropLayer
 import me.bmax.apatch.ui.theme.rememberMiuixBackdrop
+import me.bmax.apatch.util.APConfig
 import me.bmax.apatch.util.FOLK_MOUNT_MODES
 import me.bmax.apatch.util.FolkMountStatus
 import me.bmax.apatch.util.getFolkMountStatus
 import me.bmax.apatch.util.getKernelVersionCode
 import me.bmax.apatch.util.getSELinuxMode
 import me.bmax.apatch.util.isGkiKernel
-import me.bmax.apatch.util.isGlobalNamespaceEnabled
 import me.bmax.apatch.util.rootShellForResult
 import me.bmax.apatch.util.setFolkMountMode
 import me.bmax.apatch.util.setSELinuxMode
+import me.bmax.apatch.util.SelinuxMode
 import me.bmax.apatch.util.setGlobalNamespaceEnabled
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -75,7 +74,6 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     val aPatchReady = capabilities.androidPatchReady
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val prefs = APApplication.sharedPreferences
 
     var folkMountStatus by remember { mutableStateOf<FolkMountStatus?>(null) }
     var folkMountLoaded by remember { mutableStateOf(false) }
@@ -83,9 +81,8 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     var globalNamespaceEnabled by remember { mutableStateOf(false) }
     var namespaceLoaded by remember { mutableStateOf(false) }
     var kernelRuntime by remember { mutableStateOf<KernelRuntimeInfo?>(null) }
-    var selinuxHideEnabled by rememberSaveable {
-        mutableStateOf(prefs.getBoolean("selinux_hide_enabled", false))
-    }
+    var selinuxBootMode by remember { mutableStateOf(SelinuxMode.MAGISKPOLICY) }
+    var pendingSelinuxMode by remember { mutableStateOf<SelinuxMode?>(null) }
     var selinuxMode by rememberSaveable { mutableStateOf("Unknown") }
     var showSelinuxModeDialog by rememberSaveable { mutableStateOf(false) }
     var showResetSuPathDialog by rememberSaveable { mutableStateOf(false) }
@@ -113,9 +110,9 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
     LaunchedEffect(kPatchReady, aPatchReady) {
         namespaceLoaded = false
         if (kPatchReady && aPatchReady) {
-            globalNamespaceEnabled = withContext(Dispatchers.IO) {
-                isGlobalNamespaceEnabled()
-            }
+            val config = withContext(Dispatchers.IO) { APConfig.readAll() }
+            globalNamespaceEnabled = APConfig.isGlobalNamespaceEnabled(config)
+            selinuxBootMode = SelinuxMode.fromConfigValue(config[APConfig.KEY_SELINUX_MODE])
             namespaceLoaded = true
         }
     }
@@ -141,21 +138,16 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    fun applySelinuxHide(enabled: Boolean) {
+    fun applySelinuxMode(mode: SelinuxMode) {
         scope.launch {
             val success = withContext(Dispatchers.IO) {
-                val command = if (enabled) {
-                    "touch ${APApplication.SELINUX_HIDE_FILE}"
-                } else {
-                    "rm -f ${APApplication.SELINUX_HIDE_FILE}"
-                }
-                val result = rootShellForResult(command)
-                Log.d("SelinuxHideToggle", "$command result: ${result.code}")
-                result.isSuccess
+                APConfig.set(APConfig.KEY_SELINUX_MODE, mode.configValue)
             }
             if (success) {
-                prefs.edit { putBoolean("selinux_hide_enabled", enabled) }
-                selinuxHideEnabled = enabled
+                selinuxBootMode = mode
+            } else {
+                val config = withContext(Dispatchers.IO) { APConfig.readAll() }
+                selinuxBootMode = SelinuxMode.fromConfigValue(config[APConfig.KEY_SELINUX_MODE])
             }
         }
     }
@@ -270,7 +262,7 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                     }
                 }
             }
-            if ((kPatchReady && aPatchReady) || availability.selinuxHide || availability.selinuxMode || availability.resetSuPath) {
+            if ((kPatchReady && aPatchReady) || availability.selinuxBootMode || availability.selinuxMode || availability.resetSuPath) {
                 item(key = "root_and_security") {
                     SettingsCard {
                         if (kPatchReady && aPatchReady) {
@@ -282,33 +274,38 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
                             )
                         }
 
-                        if (availability.selinuxHide) {
+                        if (availability.selinuxBootMode) {
                             val kernelVersion = kernelRuntime?.versionCode
                             val isGki = kernelRuntime?.isGki ?: false
-                            IndicatorSwitchPreference(
-                                checked = selinuxHideEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (!enabled) {
-                                        applySelinuxHide(false)
-                                    } else if ((kernelVersion ?: 0) < 510 || !isGki) {
+                            val selinuxModeLabels = listOf(
+                                stringResource(R.string.settings_selinux_mode_magiskpolicy),
+                                stringResource(R.string.settings_selinux_mode_hide),
+                                stringResource(R.string.settings_selinux_mode_avc),
+                            )
+                            WindowDropdownPreference(
+                                title = stringResource(R.string.settings_selinux_mode),
+                                summary = stringResource(R.string.settings_selinux_mode_summary),
+                                items = selinuxModeLabels,
+                                selectedIndex = selinuxBootMode.ordinal,
+                                startAction = { SettingsIcon(MiuixIcons.Lock) },
+                                onSelectedIndexChange = { index ->
+                                    val mode = SelinuxMode.entries.getOrNull(index) ?: return@WindowDropdownPreference
+                                    if (mode == selinuxBootMode) return@WindowDropdownPreference
+                                    if (mode == SelinuxMode.SELINUX_HIDE &&
+                                        ((kernelVersion ?: 0) < 510 || !isGki)
+                                    ) {
+                                        pendingSelinuxMode = mode
                                         showSelinuxHideWarning = true
                                     } else {
-                                        applySelinuxHide(true)
+                                        applySelinuxMode(mode)
                                     }
                                 },
-                                title = stringResource(R.string.settings_selinux_hide),
-                                summary = stringResource(R.string.settings_selinux_hide_summary),
-                                startAction = {
-                                    SettingsIcon(MiuixIcons.Lock)
-                                },
-                                enabled = (kernelRuntime?.versionCode ?: 0) >= 419 ||
-                                    selinuxHideEnabled,
                             )
                         }
 
                         if (availability.selinuxMode) {
                             ArrowPreference(
-                                title = stringResource(R.string.settings_selinux_mode),
+                                title = stringResource(R.string.home_selinux_status),
                                 summary = stringResource(
                                     R.string.settings_selinux_current_mode,
                                     when (selinuxMode) {
@@ -364,10 +361,14 @@ fun KernelSettingsScreen(navigator: DestinationsNavigator) {
             show = showSelinuxHideWarning,
             kernelVersion = kernelRuntime?.versionCode,
             isGki = kernelRuntime?.isGki ?: false,
-            onDismiss = { showSelinuxHideWarning = false },
+            onDismiss = {
+                showSelinuxHideWarning = false
+                pendingSelinuxMode = null
+            },
             onConfirm = {
                 showSelinuxHideWarning = false
-                applySelinuxHide(true)
+                pendingSelinuxMode?.let(::applySelinuxMode)
+                pendingSelinuxMode = null
             },
         )
 

@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">Блокировать обновление системного патча</string>
     <string name="settings_block_androidpatch_update_summary">Не показывать уведомления об обновлении системного патча (APD)</string>
     <string name="settings_selinux_mode">Режим SELinux</string>
-    <string name="settings_selinux_mode_summary">Выбрать режим принудительного применения SELinux</string>
+    <string name="settings_selinux_mode_magiskpolicy">Выкл.</string>
+    <string name="settings_selinux_mode_hide">Скрыть SELinux</string>
+    <string name="settings_selinux_mode_avc">Обход AVC</string>
+    <string name="settings_selinux_mode_summary">Выберите, как применять правила SELinux при загрузке (требуется перезагрузка). Безопасный режим отключает скрытие/обход ядра.</string>
     <string name="settings_selinux_mode_enforcing">Принудительный (Строгий)</string>
     <string name="settings_selinux_mode_permissive">Разрешающий (Мягкий)</string>
     <string name="settings_selinux_current_mode">Текущий: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">Выбрать файл</string>
     <string name="mode_install_method_ota_url_summary">Извлечь образ boot по OTA-ссылке и сразу пропатчить</string>
     <string name="action_enter_ota_url">Введите OTA-ссылку</string>
+    <string name="home_kp_reboot_confirm">KernelPatch обновлён. Перезагрузить сейчас, чтобы применить изменения?</string>
+    <string name="webui_download_complete">Загружено: %1$s</string>
+    <string name="webui_download_failed">Ошибка загрузки: %1$s</string>
 </resources>

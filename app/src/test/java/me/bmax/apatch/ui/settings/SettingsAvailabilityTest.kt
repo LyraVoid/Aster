@@ -10,7 +10,7 @@ class SettingsAvailabilityTest {
         assertEquals(
             SettingsFeatureAvailability(
                 globalNamespace = false,
-                selinuxHide = false,
+                selinuxBootMode = false,
                 selinuxMode = false,
                 webViewDebugging = false,
                 resetSuPath = false,
@@ -33,7 +33,7 @@ class SettingsAvailabilityTest {
         )
 
         assertEquals(false, result.globalNamespace)
-        assertEquals(false, result.selinuxHide)
+        assertEquals(false, result.selinuxBootMode)
         assertEquals(false, result.selinuxMode)
         assertEquals(false, result.webViewDebugging)
         assertEquals(true, result.resetSuPath)
@@ -60,7 +60,7 @@ class SettingsAvailabilityTest {
         )
 
         assertEquals(true, result.globalNamespace)
-        assertEquals(true, result.selinuxHide)
+        assertEquals(true, result.selinuxBootMode)
         assertEquals(true, result.selinuxMode)
         assertEquals(true, result.webViewDebugging)
         assertEquals(true, result.resetSuPath)

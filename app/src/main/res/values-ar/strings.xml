@@ -603,7 +603,10 @@
     <string name="settings_block_androidpatch_update">حظر تحديث تصحيح النظام</string>
     <string name="settings_block_androidpatch_update_summary">عدم إظهار إشعارات تحديث تصحيح النظام (APD)</string>
     <string name="settings_selinux_mode">وضع SELinux</string>
-    <string name="settings_selinux_mode_summary">اختر وضع إنفاذ SELinux</string>
+    <string name="settings_selinux_mode_magiskpolicy">إيقاف</string>
+    <string name="settings_selinux_mode_hide">إخفاء SELinux</string>
+    <string name="settings_selinux_mode_avc">تجاوز AVC</string>
+    <string name="settings_selinux_mode_summary">اختر كيفية تطبيق قواعد SELinux عند الإقلاع (يتطلب إعادة التشغيل). الوضع الآمن يعطّل الإخفاء/التجاوز في النواة.</string>
     <string name="settings_selinux_mode_enforcing">مفروض (صارم)</string>
     <string name="settings_selinux_mode_permissive">متساهل (مرن)</string>
     <string name="settings_selinux_current_mode">الحالي: %s</string>
@@ -626,4 +629,7 @@
     <string name="action_select_file">اختيار ملف</string>
     <string name="mode_install_method_ota_url_summary">استخرج صورة الإقلاع من رابط OTA وعدّلها مباشرة</string>
     <string name="action_enter_ota_url">أدخل رابط OTA</string>
+    <string name="home_kp_reboot_confirm">تم تحديث KernelPatch. هل تريد إعادة التشغيل الآن لتطبيقه؟</string>
+    <string name="webui_download_complete">تم تنزيل %1$s</string>
+    <string name="webui_download_failed">فشل التنزيل: %1$s</string>
 </resources>

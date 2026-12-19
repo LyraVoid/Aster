@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import me.bmax.apatch.root.RootCapabilityRepository
+import me.bmax.apatch.root.RootLayerState
 import me.bmax.apatch.root.RootCheckPhase
 import me.bmax.apatch.root.isUsable
 import me.bmax.apatch.ui.home.HomeWallpaperViewModel
@@ -110,7 +111,8 @@ class MainActivity : AppCompatActivity() {
                 val rootCapability by RootCapabilityRepository.snapshot.collectAsStateWithLifecycle()
                 val capabilities = AsterNavigationCapabilities(
                     kernelPatchReady = rootCapability.kernelPatch.isUsable(),
-                    androidPatchReady = rootCapability.androidPatch.isUsable(),
+                    androidPatchReady = rootCapability.androidPatch.isUsable() ||
+                        rootCapability.androidPatch == RootLayerState.NEED_UPDATE,
                 )
 
                 val defaultTransitions = remember(primaryRoutes) {

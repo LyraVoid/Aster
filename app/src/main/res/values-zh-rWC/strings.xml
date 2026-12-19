@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">屏蔽护法灵符更新神识</string>
     <string name="settings_block_androidpatch_update_summary">不再以此等杂务扰乱道心</string>
     <string name="settings_selinux_mode">禁守令式</string>
-    <string name="settings_selinux_mode_summary">择选禁守令之模式</string>
+    <string name="settings_selinux_mode_magiskpolicy">闭关</string>
+    <string name="settings_selinux_mode_hide">SELinux 隐匿</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
+    <string name="settings_selinux_mode_summary">择开机时施行 SELinux 法则之法（重启后生效）。避劫之境可封内核隐匿与绕过。</string>
     <string name="settings_selinux_mode_enforcing">闭关 (森严)</string>
     <string name="settings_selinux_mode_permissive">宽宥 (宽松)</string>
     <string name="settings_selinux_current_mode">当下: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">择取典籍</string>
     <string name="mode_install_method_ota_url_summary">自云端 OTA 仙简取仙躯镜像径直炼符</string>
     <string name="action_enter_ota_url">输入 OTA 仙简</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，可即刻重铸仙躯以行之？</string>
+    <string name="webui_download_complete">已纳 %1$s</string>
+    <string name="webui_download_failed">纳取未成：%1$s</string>
 </resources>

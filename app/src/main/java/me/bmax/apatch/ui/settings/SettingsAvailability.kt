@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class SettingsFeatureAvailability(
     val globalNamespace: Boolean,
-    val selinuxHide: Boolean,
+    val selinuxBootMode: Boolean,
     val selinuxMode: Boolean,
     val webViewDebugging: Boolean,
     val resetSuPath: Boolean,
@@ -20,7 +20,7 @@ fun resolveSettingsFeatureAvailability(
     val fullRootRuntime = kPatchReady && aPatchReady
     return SettingsFeatureAvailability(
         globalNamespace = fullRootRuntime,
-        selinuxHide = fullRootRuntime,
+        selinuxBootMode = fullRootRuntime,
         selinuxMode = fullRootRuntime,
         webViewDebugging = aPatchReady,
         resetSuPath = kPatchReady,

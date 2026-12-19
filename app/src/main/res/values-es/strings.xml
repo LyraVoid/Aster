@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">Bloquear actualización del parche del sistema</string>
     <string name="settings_block_androidpatch_update_summary">No mostrar notificaciones de actualización del parche del sistema (APD)</string>
     <string name="settings_selinux_mode">Modo SELinux</string>
-    <string name="settings_selinux_mode_summary">Seleccionar modo de cumplimiento de SELinux</string>
+    <string name="settings_selinux_mode_magiskpolicy">Desactivado</string>
+    <string name="settings_selinux_mode_hide">Ocultar SELinux</string>
+    <string name="settings_selinux_mode_avc">Omisión de AVC</string>
+    <string name="settings_selinux_mode_summary">Elige cómo se aplican las reglas de SELinux al arrancar (requiere reinicio). El modo seguro desactiva la ocultación/omisión del kernel.</string>
     <string name="settings_selinux_mode_enforcing">Enforcing (Estricto)</string>
     <string name="settings_selinux_mode_permissive">Permissive (Permisivo)</string>
     <string name="settings_selinux_current_mode">Actual: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">Elegir archivo</string>
     <string name="mode_install_method_ota_url_summary">Extrae la imagen «boot» de una URL OTA y parchea directamente</string>
     <string name="action_enter_ota_url">Introduce la URL OTA</string>
+    <string name="home_kp_reboot_confirm">KernelPatch se ha actualizado. ¿Reiniciar ahora para aplicarlo?</string>
+    <string name="webui_download_complete">Descargado %1$s</string>
+    <string name="webui_download_failed">Error de descarga: %1$s</string>
 </resources>

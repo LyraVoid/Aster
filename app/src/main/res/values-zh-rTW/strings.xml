@@ -606,7 +606,10 @@
     <string name="settings_block_androidpatch_update">屏蔽系統修補更新提示</string>
     <string name="settings_block_androidpatch_update_summary">不顯示系統修補（APD）的更新通知</string>
     <string name="settings_selinux_mode">SELinux 模式</string>
-    <string name="settings_selinux_mode_summary">選擇 SELinux 強制執行模式</string>
+    <string name="settings_selinux_mode_magiskpolicy">關閉</string>
+    <string name="settings_selinux_mode_hide">SELinux 隱藏</string>
+    <string name="settings_selinux_mode_avc">AVC 繞過</string>
+    <string name="settings_selinux_mode_summary">選擇開機時 SELinux 規則的套用方式（重新開機後生效）。安全模式可停用核心隱藏/繞過。</string>
     <string name="settings_selinux_mode_enforcing">強制模式</string>
     <string name="settings_selinux_mode_permissive">寬鬆模式</string>
     <string name="settings_selinux_current_mode">目前: %s</string>
@@ -629,4 +632,7 @@
     <string name="action_select_file">選擇檔案</string>
     <string name="mode_install_method_ota_url_summary">從線上 OTA 連結擷取 Boot 鏡像並直接修補</string>
     <string name="action_enter_ota_url">輸入 OTA 連結</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，是否立即重新啟動以生效？</string>
+    <string name="webui_download_complete">已下載 %1$s</string>
+    <string name="webui_download_failed">下載失敗：%1$s</string>
 </resources>

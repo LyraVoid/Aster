@@ -67,7 +67,7 @@ enum class MODULE_TYPE {
 
 @Composable
 @Destination<RootGraph>
-fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE) {
+fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE, extraUris: String = "") {
     var text by rememberSaveable { mutableStateOf("") }
     val logContent = remember { StringBuilder() }
     var showRebootAction by rememberSaveable { mutableStateOf(false) }
@@ -100,23 +100,34 @@ fun InstallScreen(navigator: DestinationsNavigator, uri: Uri, type: MODULE_TYPE)
     // storage permission below Android 10 is asked for at that tap and not before.
     val withStoragePermission = rememberStoragePermissionForWrite()
 
+    val pendingUris = remember {
+        buildList {
+            add(uri)
+            extraUris.split('\n').filter { it.isNotBlank() }.forEach { add(Uri.parse(it)) }
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (text.isNotEmpty()) {
             return@LaunchedEffect
         }
         withContext(Dispatchers.IO) {
-            installModule(uri, type, onFinish = { success ->
-                if (!success) return@installModule
-
-                scope.launch {
-                    showRebootAction = true
+            pendingUris.forEachIndexed { index, targetUri ->
+                if (pendingUris.size > 1) {
+                    appendLog("[${index + 1}/${pendingUris.size}] ${targetUri.lastPathSegment.orEmpty()}")
                 }
-
-            }, onStdout = {
-                appendLog(it)
-            }, onStderr = {
-                appendLog(it)
-            })
+                installModule(targetUri, type, onFinish = { success ->
+                    if (success) {
+                        scope.launch {
+                            showRebootAction = true
+                        }
+                    }
+                }, onStdout = {
+                    appendLog(it)
+                }, onStderr = {
+                    appendLog(it)
+                })
+            }
         }
     }
 

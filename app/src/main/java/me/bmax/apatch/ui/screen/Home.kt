@@ -227,6 +227,7 @@ fun HomeScreen(navigator: DestinationsNavigator) {
     var showAdvancedDetails by rememberSaveable { mutableStateOf(false) }
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
+    var showKpRebootConfirm by rememberSaveable { mutableStateOf(false) }
     var pendingDangerousReboot by rememberSaveable { mutableStateOf<String?>(null) }
 
     val jailbreakFailedMessage = stringResource(R.string.settings_jailbreak_failed)
@@ -326,7 +327,7 @@ fun HomeScreen(navigator: DestinationsNavigator) {
             HomeConclusion.NOT_INSTALLED,
             HomeConclusion.NEED_UPDATE -> navigator.navigate(InstallModeSelectScreenDestination)
 
-            HomeConclusion.NEED_REBOOT -> viewModel.reboot()
+            HomeConclusion.NEED_REBOOT -> showKpRebootConfirm = true
             HomeConclusion.CHECK_FAILED -> viewModel.refreshCapabilities()
             else -> showUninstallDialog = true
         }
@@ -497,6 +498,17 @@ fun HomeScreen(navigator: DestinationsNavigator) {
                     showUninstallDialog = false
                     viewModel.uninstallApatch()
                     navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.UNPATCH))
+                },
+            )
+        }
+
+        if (showKpRebootConfirm) {
+            KpRebootConfirmationDialog(
+                show = true,
+                onDismiss = { showKpRebootConfirm = false },
+                onConfirm = {
+                    showKpRebootConfirm = false
+                    viewModel.reboot()
                 },
             )
         }
@@ -3182,6 +3194,41 @@ private class UninstallOption(
     @StringRes val title: Int,
     val onClick: () -> Unit,
 )
+
+@Composable
+private fun KpRebootConfirmationDialog(
+    show: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    OverlayDialog(
+        show = show,
+        title = stringResource(R.string.reboot),
+        summary = stringResource(R.string.home_kp_reboot_confirm),
+        onDismissRequest = onDismiss,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            TextButton(
+                text = stringResource(android.R.string.cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    color = MiuixTheme.colorScheme.error,
+                    contentColor = MiuixTheme.colorScheme.onError,
+                ),
+            ) {
+                Text(stringResource(R.string.reboot))
+            }
+        }
+    }
+}
 
 @Composable
 private fun RebootConfirmationDialog(

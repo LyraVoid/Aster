@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">屏蔽红石系统更新</string>
     <string name="settings_block_androidpatch_update_summary">别再弹红石系统的更新提示了，关掉它</string>
     <string name="settings_selinux_mode">游戏规则</string>
-    <string name="settings_selinux_mode_summary">选一个游戏规则的执行模式</string>
+    <string name="settings_selinux_mode_magiskpolicy">关机</string>
+    <string name="settings_selinux_mode_hide">隐藏 SELinux</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
+    <string name="settings_selinux_mode_summary">选择开局时 SELinux 规则的应用方式（重启后生效）。和平难度会关闭内核隐藏/绕过。</string>
     <string name="settings_selinux_mode_enforcing">允许作弊：关</string>
     <string name="settings_selinux_mode_permissive">允许作弊：开</string>
     <string name="settings_selinux_current_mode">当前: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">挑个文件</string>
     <string name="mode_install_method_ota_url_summary">从在线 OTA 链接取启动镜像直接锻造</string>
     <string name="action_enter_ota_url">输入 OTA 链接</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，现在重生一下让它生效？</string>
+    <string name="webui_download_complete">下载完成 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>

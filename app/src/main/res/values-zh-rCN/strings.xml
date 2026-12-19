@@ -74,7 +74,10 @@
     <string name="kpm_control">参数</string>
     <string name="home_selinux_status_disabled">禁用</string>
     <string name="settings_selinux_mode">SELinux 模式</string>
-    <string name="settings_selinux_mode_summary">选择 SELinux 强制执行模式</string>
+    <string name="settings_selinux_mode_magiskpolicy">关闭</string>
+    <string name="settings_selinux_mode_hide">SELinux 隐藏</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
+    <string name="settings_selinux_mode_summary">选择开机时 SELinux 规则的应用方式（重启后生效）。安全模式可禁用内核隐藏/绕过。</string>
     <string name="settings_selinux_mode_enforcing">强制执行 (严格)</string>
     <string name="settings_selinux_mode_permissive">宽容模式 (宽松)</string>
     <string name="settings_selinux_current_mode">当前：%s</string>
@@ -630,4 +633,7 @@
     <string name="action_select_file">选择文件</string>
     <string name="mode_install_method_ota_url_summary">输入在线 OTA 链接直接提取 Boot 镜像并修补</string>
     <string name="action_enter_ota_url">输入 OTA 链接</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，是否立即重启以生效？</string>
+    <string name="webui_download_complete">已下载 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>

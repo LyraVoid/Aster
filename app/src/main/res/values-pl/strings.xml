@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">Zablokuj aktualizację łatki systemowej</string>
     <string name="settings_block_androidpatch_update_summary">Nie pokazuj powiadomień o aktualizacji łatki systemowej (APD)</string>
     <string name="settings_selinux_mode">Tryb SELinux</string>
-    <string name="settings_selinux_mode_summary">Wybierz tryb wymuszania SELinux</string>
+    <string name="settings_selinux_mode_magiskpolicy">Wyłączone</string>
+    <string name="settings_selinux_mode_hide">Ukrywanie SELinux</string>
+    <string name="settings_selinux_mode_avc">Omijanie AVC</string>
+    <string name="settings_selinux_mode_summary">Wybierz sposób stosowania reguł SELinux przy uruchamianiu (wymaga ponownego uruchomienia). Tryb bezpieczny wyłącza ukrywanie/omijanie jądra.</string>
     <string name="settings_selinux_mode_enforcing">Egzekwowany (Ścisły)</string>
     <string name="settings_selinux_mode_permissive">Pobłażliwy (Łagodny)</string>
     <string name="settings_selinux_current_mode">Obecny: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">Wybierz plik</string>
     <string name="mode_install_method_ota_url_summary">Wyodrębnij obraz boot z adresu OTA i załataj bezpośrednio</string>
     <string name="action_enter_ota_url">Wpisz adres OTA</string>
+    <string name="home_kp_reboot_confirm">KernelPatch został zaktualizowany. Uruchomić ponownie teraz, aby zastosować zmiany?</string>
+    <string name="webui_download_complete">Pobrano %1$s</string>
+    <string name="webui_download_failed">Pobieranie nie powiodło się: %1$s</string>
 </resources>

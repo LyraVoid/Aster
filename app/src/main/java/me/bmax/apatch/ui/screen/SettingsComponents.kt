@@ -488,7 +488,7 @@ internal fun SelinuxModeDialog(
 
     WindowDialog(
         show = show && !showConfirmation,
-        title = stringResource(R.string.settings_selinux_mode),
+        title = stringResource(R.string.home_selinux_status),
         onDismissRequest = onDismiss,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -528,7 +528,7 @@ internal fun SelinuxModeDialog(
 
     WindowDialog(
         show = show && showConfirmation,
-        title = stringResource(R.string.settings_selinux_mode),
+        title = stringResource(R.string.home_selinux_status),
         onDismissRequest = { showConfirmation = false },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

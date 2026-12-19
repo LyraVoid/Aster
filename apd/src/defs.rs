@@ -9,7 +9,7 @@ pub const AP_RC_PATH: &str = concatcp!(WORKING_DIR, ".aprc");
 /// Legacy opt-in marker, migrated into `FOLK_MOUNT_CONFIG` on first read.
 pub const MAGIC_MOUNT_FILE: &str = concatcp!(ADB_DIR, ".magic_mount_enable");
 pub const SKIP_MOUNT_FILE_NAME: &str = "skip_mount";
-pub const GLOBAL_NAMESPACE_FILE: &str = concatcp!(ADB_DIR, ".global_namespace_enable");
+pub const CONFIG_FILE: &str = concatcp!(WORKING_DIR, "config");
 pub const DAEMON_PATH: &str = concatcp!(ADB_DIR, "apd");
 
 // Folk Mount

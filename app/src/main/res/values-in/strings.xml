@@ -601,7 +601,10 @@
     <string name="settings_block_androidpatch_update">Blokir Pembaruan Patch Sistem</string>
     <string name="settings_block_androidpatch_update_summary">Jangan tampilkan notifikasi pembaruan patch sistem (APD)</string>
     <string name="settings_selinux_mode">Mode SELinux</string>
-    <string name="settings_selinux_mode_summary">Pilih mode penegakan SELinux</string>
+    <string name="settings_selinux_mode_magiskpolicy">Mati</string>
+    <string name="settings_selinux_mode_hide">Sembunyikan SELinux</string>
+    <string name="settings_selinux_mode_avc">Lewati AVC</string>
+    <string name="settings_selinux_mode_summary">Pilih cara aturan SELinux diterapkan saat boot (perlu mulai ulang). Mode aman menonaktifkan penyembunyian/lewatan kernel.</string>
     <string name="settings_selinux_mode_enforcing">Diterapkan (Ketat)</string>
     <string name="settings_selinux_mode_permissive">Diizinkan (Longgar)</string>
     <string name="settings_selinux_current_mode">Saat ini: %s</string>
@@ -624,4 +627,7 @@
     <string name="action_select_file">Pilih Berkas</string>
     <string name="mode_install_method_ota_url_summary">Ekstrak Boot Image dari URL OTA lalu tambal langsung</string>
     <string name="action_enter_ota_url">Masukkan URL OTA</string>
+    <string name="home_kp_reboot_confirm">KernelPatch telah diperbarui. Mulai ulang sekarang untuk menerapkannya?</string>
+    <string name="webui_download_complete">%1$s diunduh</string>
+    <string name="webui_download_failed">Unduhan gagal: %1$s</string>
 </resources>

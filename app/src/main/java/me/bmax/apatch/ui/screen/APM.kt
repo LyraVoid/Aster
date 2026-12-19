@@ -200,19 +200,33 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         if (result.resultCode != RESULT_OK) return@rememberLauncherForActivityResult
-        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
-
-        Log.i("ModuleScreen", "select zip result: $uri")
-        installScope.launch {
-            if (installConfirm.ask(uri)) {
-                navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+        val data = result.data
+        val uris = buildList {
+            data?.clipData?.let { clip ->
+                for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add)
             }
+            if (isEmpty()) data?.data?.let(::add)
+        }
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+
+        Log.i("ModuleScreen", "select zip result: $uris")
+        installScope.launch {
+            val accepted = uris.filter { installConfirm.ask(it) }
+            if (accepted.isEmpty()) return@launch
+            navigator.navigate(
+                InstallScreenDestination(
+                    uri = accepted.first(),
+                    type = MODULE_TYPE.APM,
+                    extraUris = accepted.drop(1).joinToString("\n") { it.toString() },
+                )
+            )
         }
     }
     val launchZipPicker = {
         selectZipLauncher.launch(
             Intent(Intent.ACTION_GET_CONTENT).apply {
                 type = "application/zip"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             },
         )
     }
